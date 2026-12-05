@@ -446,6 +446,51 @@
 
 校验过的点：2026-12-05 = 丙午年 己亥月 癸丑日（JDN 2461380）；2027 立春 02-04 09:46，09:46 前是丙午年辛丑月，之后跳丁未年壬寅月。
 
+## 部署到线上（Render + Turso）
+
+本地跑当然没问题，想让**线上也能登录**就得有个能跑 Node 的地方。这里用 Render 免费 Web Service + Turso 云数据库，全程 0 元。
+
+### 为什么不能直接搬
+
+Render 免费实例的文件系统是**临时的**，重新部署或重启就清空，本地 `data/app.db` 会丢。所以数据库必须放外面，代码里已做好切换：
+
+- 有 `TURSO_DATABASE_URL` → 连 Turso 云端
+- 没有 → 用本地 `data/app.db`（开发时不受影响）
+
+### 第一步：建 Turso 库
+
+```bash
+# 装 CLI（Windows 用 scoop 或直接下二进制）
+turso auth signup
+turso db create solar-terms
+turso db show solar-terms --url          # 记下 libsql:// 开头的地址
+turso db tokens create solar-terms       # 记下 token
+```
+
+也可以直接在 Turso 网页控制台点出来，免费额度 100 个库 / 5GB 存储。
+
+### 第二步：Render 建服务
+
+1. 登录 [render.com](https://render.com)，New → Web Service，连上本仓库
+2. Runtime 选 Node，Build Command `npm install`，Start Command `node server.js`
+3. Plan 选 Free，Region 选 Singapore（离国内最近）
+4. Environment 里加两项：
+   - `TURSO_DATABASE_URL` = 上面拿到的 libsql:// 地址
+   - `TURSO_AUTH_TOKEN` = 上面拿到的 token
+5. Deploy
+
+仓库里已经带了 `render.yaml`，也可以直接用 Blueprint 一键部署。
+
+### 第三步：验证
+
+打开 `https://你的服务名.onrender.com`，右上角注册一个账号，摇一卦，刷新页面 —— 卦还在，说明数据真的落到了 Turso。
+
+### 需要注意
+
+- **冷启动**：免费实例 15 分钟没请求就休眠，下次访问要等约 1 分钟。可以挂个 UptimeRobot 每 5 分钟 ping 一次 `/api/today` 保活。
+- **同域**：前端和后端部署在同一个 Render 服务里（`server.js` 本来就托管静态文件），Cookie 是 SameSite=Lax 直连可用，不涉及跨域。GitHub Pages 那个地址继续当纯展示站。
+- **免费额度**：每月 750 实例小时，一个服务跑满 30 天约 744 小时，刚好够。
+
 ## 说明
 
 - 交节时刻是实算的：VSOP87 地球日心黄经截断级数（L0–L5）+ 章动 + 光行差，再用牛顿法反解黄经达到目标值的时刻，与香港天文台公布值相差 ≤1 分钟；「当前节气」按交节当天切换的口径。

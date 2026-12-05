@@ -296,7 +296,7 @@ server.on('error', err => {
   process.exit(1);
 });
 
-server.listen(PORT, HOST, () => {
+api.init().then(() => server.listen(PORT, HOST, () => {
   console.log('');
   const lanIPs = Object.values(os.networkInterfaces())
     .flat()
@@ -316,4 +316,7 @@ server.listen(PORT, HOST, () => {
   console.log('  停止    Ctrl + C，或直接关掉这个窗口');
   console.log('');
   watchSources();
+})).catch(e => {
+  console.error('\n  数据库初始化失败：' + e.message + '\n');
+  process.exit(1);
 });

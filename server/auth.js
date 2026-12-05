@@ -2,11 +2,12 @@
    auth.js · 账号与会话
    密码用 scrypt 加盐哈希（Node 内置 crypto），只存哈希不存明文；
    会话用随机 sid 放 HttpOnly Cookie，服务端 sessions 表记录有效期。
+   数据层是异步的（本地 SQLite / 云端 Turso 共用一套接口）。
    ============================================================ */
 'use strict';
 
 const crypto = require('crypto');
-const { q } = require('./db');
+const { get, run } = require('./db');
 
 const SESSION_DAYS = 30;
 const FAIL_MAX = 8;                    /* 15 分钟内最多失败 8 次 */
@@ -67,13 +68,19 @@ function parseCookies(req) {
   return out;
 }
 
+/* Render / 线上是 https，Cookie 带 Secure；本地 http 不能带，否则存不下 */
+function cookieAttrs() {
+  const secure = process.env.RENDER || process.env.NODE_ENV === 'production';
+  return '; HttpOnly; SameSite=Lax; Path=/' + (secure ? '; Secure' : '');
+}
+
 function setSessionCookie(res, sid) {
   res.setHeader('Set-Cookie',
-    'sid=' + sid + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + (SESSION_DAYS * 86400));
+    'sid=' + sid + cookieAttrs() + '; Max-Age=' + (SESSION_DAYS * 86400));
 }
 
 function clearSessionCookie(res) {
-  res.setHeader('Set-Cookie', 'sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+  res.setHeader('Set-Cookie', 'sid=' + cookieAttrs() + '; Max-Age=0');
 }
 
 /* ---------------- 会话 ---------------- */
@@ -82,30 +89,30 @@ function newSid() {
   return crypto.randomBytes(32).toString('hex');
 }
 
-function createSession(req, uid) {
+async function createSession(req, uid) {
   const now = Date.now();
   const sid = newSid();
-  q('INSERT INTO sessions (sid, uid, created_at, expires_at, ua) VALUES (?, ?, ?, ?, ?)')
-    .run(sid, uid, now, now + SESSION_DAYS * 86400000,
-      String(req.headers['user-agent'] || '').slice(0, 200));
+  await run('INSERT INTO sessions (sid, uid, created_at, expires_at, ua) VALUES (?, ?, ?, ?, ?)',
+    [sid, uid, now, now + SESSION_DAYS * 86400000,
+      String(req.headers['user-agent'] || '').slice(0, 200)]);
   return sid;
 }
 
-function userOf(req) {
+async function userOf(req) {
   const sid = parseCookies(req).sid;
   if (!sid) return null;
-  return q(`SELECT u.id, u.username, u.nickname
-            FROM sessions s JOIN users u ON u.id = s.uid
-            WHERE s.sid = ? AND s.expires_at > ?`).get(sid, Date.now()) || null;
+  return await get(`SELECT u.id, u.username, u.nickname
+                    FROM sessions s JOIN users u ON u.id = s.uid
+                    WHERE s.sid = ? AND s.expires_at > ?`, [sid, Date.now()]);
 }
 
-function dropSession(req) {
+async function dropSession(req) {
   const sid = parseCookies(req).sid;
-  if (sid) q('DELETE FROM sessions WHERE sid = ?').run(sid);
+  if (sid) await run('DELETE FROM sessions WHERE sid = ?', [sid]);
 }
 
-function sweepSessions() {
-  q('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
+async function sweepSessions() {
+  await run('DELETE FROM sessions WHERE expires_at <= ?', [Date.now()]);
 }
 
 /* ---------------- 登录失败限流 ----------------
@@ -144,14 +151,14 @@ function publicUser(row) {
   return { id: row.id, username: row.username, nickname: row.nickname || row.username };
 }
 
-function register(req, res, body) {
+async function register(req, res, body) {
   const u = checkUsername(body.username);
   if (u.err) return { code: 400, data: { error: u.err } };
 
   const p = checkPassword(body.password);
   if (p.err) return { code: 400, data: { error: p.err } };
 
-  const exists = q('SELECT id FROM users WHERE username = ?').get(u.val);
+  const exists = await get('SELECT id FROM users WHERE username = ?', [u.val]);
   if (exists) return { code: 409, data: { error: '这个用户名已经被注册了' } };
 
   const salt = newSalt();
@@ -160,22 +167,22 @@ function register(req, res, body) {
 
   let info;
   try {
-    info = q(`INSERT INTO users (username, nickname, pass_hash, pass_salt, created_at, last_login_at)
-              VALUES (?, ?, ?, ?, ?, ?)`)
-      .run(u.val, nick, hashPass(p.val, salt), salt, now, now);
+    info = await run(`INSERT INTO users (username, nickname, pass_hash, pass_salt, created_at, last_login_at)
+                      VALUES (?, ?, ?, ?, ?, ?)`,
+      [u.val, nick, hashPass(p.val, salt), salt, now, now]);
   } catch (e) {
     if (/UNIQUE/i.test(e.message)) return { code: 409, data: { error: '这个用户名已经被注册了' } };
     throw e;
   }
 
-  const uid = Number(info.lastInsertRowid);
-  const sid = createSession(req, uid);
+  const uid = info.lastInsertRowid;
+  const sid = await createSession(req, uid);
   setSessionCookie(res, sid);
-  sweepSessions();
-  return { code: 201, data: { user: publicUser(q('SELECT * FROM users WHERE id = ?').get(uid)) } };
+  await sweepSessions();
+  return { code: 201, data: { user: publicUser(await get('SELECT * FROM users WHERE id = ?', [uid])) } };
 }
 
-function login(req, res, body) {
+async function login(req, res, body) {
   const username = String(body.username == null ? '' : body.username).trim();
   const password = String(body.password == null ? '' : body.password);
   if (!username || !password) return { code: 400, data: { error: '请填写用户名和密码' } };
@@ -183,7 +190,7 @@ function login(req, res, body) {
   const wait = isBlocked(req, username);
   if (wait) return { code: 429, data: { error: '尝试次数过多，请 ' + wait + ' 分钟后再试' } };
 
-  const row = q('SELECT * FROM users WHERE username = ?').get(username);
+  const row = await get('SELECT * FROM users WHERE username = ?', [username]);
   if (!row || !verifyPass(password, row.pass_salt, row.pass_hash)) {
     noteFail(req, username);
     return { code: 401, data: { error: '用户名或密码不对' } };
@@ -191,21 +198,21 @@ function login(req, res, body) {
 
   clearFail(req, username);
   const now = Date.now();
-  q('UPDATE users SET last_login_at = ? WHERE id = ?').run(now, row.id);
-  const sid = createSession(req, row.id);
+  await run('UPDATE users SET last_login_at = ? WHERE id = ?', [now, row.id]);
+  const sid = await createSession(req, row.id);
   setSessionCookie(res, sid);
-  sweepSessions();
+  await sweepSessions();
   return { code: 200, data: { user: publicUser(row) } };
 }
 
-function logout(req, res) {
-  dropSession(req);
+async function logout(req, res) {
+  await dropSession(req);
   clearSessionCookie(res);
   return { code: 200, data: { ok: true } };
 }
 
-function me(req) {
-  return { code: 200, data: { user: publicUser(userOf(req)) } };
+async function me(req) {
+  return { code: 200, data: { user: publicUser(await userOf(req)) } };
 }
 
 module.exports = {

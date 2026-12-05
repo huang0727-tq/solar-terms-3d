@@ -4,14 +4,14 @@
    ============================================================ */
 'use strict';
 
-const { q } = require('./db');
+const { all, run } = require('./db');
 
 const RE_LINES = /^[6-9](,[6-9]){5}$/;
 
-function list(uid, limit) {
+async function list(uid, limit) {
   const n = Math.min(100, Math.max(1, Number(limit) || 30));
-  const rows = q(`SELECT id, at, lines, gua_name, bian_name, note
-                  FROM casts WHERE uid = ? ORDER BY at DESC, id DESC LIMIT ?`).all(uid, n);
+  const rows = await all(`SELECT id, at, lines, gua_name, bian_name, note
+                          FROM casts WHERE uid = ? ORDER BY at DESC, id DESC LIMIT ?`, [uid, n]);
   return rows.map(r => ({
     id: r.id,
     at: r.at,
@@ -22,7 +22,7 @@ function list(uid, limit) {
   }));
 }
 
-function add(uid, body) {
+async function add(uid, body) {
   const raw = String(body.lines == null ? '' : body.lines).replace(/\s+/g, '');
   if (!RE_LINES.test(raw)) return { code: 400, data: { error: '爻值需为 6–9 的六位，如 7,8,9,6,7,8' } };
 
@@ -30,15 +30,15 @@ function add(uid, body) {
   const bianName = String(body.bianName || '').slice(0, 16);
   const note = String(body.note || '').slice(0, 200);
 
-  const info = q(`INSERT INTO casts (uid, at, lines, gua_name, bian_name, note)
-                  VALUES (?, ?, ?, ?, ?, ?)`)
-    .run(uid, Date.now(), raw, guaName, bianName, note);
+  const info = await run(`INSERT INTO casts (uid, at, lines, gua_name, bian_name, note)
+                          VALUES (?, ?, ?, ?, ?, ?)`,
+    [uid, Date.now(), raw, guaName, bianName, note]);
 
-  return { code: 201, data: { id: Number(info.lastInsertRowid) } };
+  return { code: 201, data: { id: info.lastInsertRowid } };
 }
 
-function remove(uid, id) {
-  const info = q('DELETE FROM casts WHERE uid = ? AND id = ?').run(uid, Number(id));
+async function remove(uid, id) {
+  const info = await run('DELETE FROM casts WHERE uid = ? AND id = ?', [uid, Number(id)]);
   if (!info.changes) return { code: 404, data: { error: '没有这条记录' } };
   return { code: 200, data: { ok: true } };
 }

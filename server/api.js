@@ -7,6 +7,7 @@
 
 const auth = require('./auth');
 const casts = require('./casts');
+const db = require('./db');
 
 const BODY_LIMIT = 16 * 1024;
 
@@ -26,7 +27,11 @@ function readBody(req) {
     const chunks = [];
     req.on('data', c => {
       size += c.length;
-      if (size > BODY_LIMIT) { reject(Object.assign(new Error('请求体过大'), { code: 413 })); return; }
+      if (size > BODY_LIMIT) {
+        reject(Object.assign(new Error('请求体过大'), { code: 413 }));
+        req.destroy();
+        return;
+      }
       chunks.push(c);
     });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
@@ -60,44 +65,44 @@ async function handle(req, res, pathname) {
     /* ---------- 账号 ---------- */
     if (pathname === '/api/auth/register') {
       if (m !== 'POST') { send(res, 405, { error: '请用 POST' }); return true; }
-      const r = auth.register(req, res, await json(req));
+      const r = await auth.register(req, res, await json(req));
       send(res, r.code, r.data);
       return true;
     }
 
     if (pathname === '/api/auth/login') {
       if (m !== 'POST') { send(res, 405, { error: '请用 POST' }); return true; }
-      const r = auth.login(req, res, await json(req));
+      const r = await auth.login(req, res, await json(req));
       send(res, r.code, r.data);
       return true;
     }
 
     if (pathname === '/api/auth/logout') {
       if (m !== 'POST') { send(res, 405, { error: '请用 POST' }); return true; }
-      const r = auth.logout(req, res);
+      const r = await auth.logout(req, res);
       send(res, r.code, r.data);
       return true;
     }
 
     if (pathname === '/api/auth/me') {
       if (m !== 'GET') { send(res, 405, { error: '请用 GET' }); return true; }
-      const r = auth.me(req);
+      const r = await auth.me(req);
       send(res, r.code, r.data);
       return true;
     }
 
     /* ---------- 我的卦历 ---------- */
     if (pathname === '/api/casts') {
-      const user = auth.userOf(req);
+      const user = await auth.userOf(req);
       if (!user) return needLogin(res);
 
       if (m === 'GET') {
         const limit = new URL('http://x' + req.url).searchParams.get('limit');
-        send(res, 200, { lists: casts.list(user.id, limit) });
+        send(res, 200, { lists: await casts.list(user.id, limit) });
         return true;
       }
       if (m === 'POST') {
-        const r = casts.add(user.id, await json(req));
+        const r = await casts.add(user.id, await json(req));
         send(res, r.code, r.data);
         return true;
       }
@@ -106,12 +111,12 @@ async function handle(req, res, pathname) {
     }
 
     if (pathname.startsWith('/api/casts/')) {
-      const user = auth.userOf(req);
+      const user = await auth.userOf(req);
       if (!user) return needLogin(res);
       const id = pathname.slice('/api/casts/'.length);
       if (!/^\d+$/.test(id)) { send(res, 400, { error: '记录 id 需为数字' }); return true; }
       if (m !== 'DELETE') { send(res, 405, { error: '请用 DELETE' }); return true; }
-      const r = casts.remove(user.id, id);
+      const r = await casts.remove(user.id, id);
       send(res, r.code, r.data);
       return true;
     }
@@ -126,4 +131,4 @@ async function handle(req, res, pathname) {
   }
 }
 
-module.exports = { handle, send };
+module.exports = { handle, send, init: () => db.init(), mode: db.mode };
