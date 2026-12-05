@@ -389,7 +389,8 @@
 
     let dt = (now - last) / 1000;
     last = now;
-    if (window.SCENE_PAUSED) return;
+    /* 天气画布本身就在详情页里，详情页打开正是要画的时候，
+       不能跟着盘面一起暂停，否则详情页天气区会一片空 */
     if (!isFinite(dt) || dt < 0) dt = .016;
     if (dt > .05) dt = .05;
     t += dt;
