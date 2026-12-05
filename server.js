@@ -9,6 +9,25 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const vm = require('node:vm');
 const os = require('node:os');
+/* 读取项目根目录的 .env：有就用，没有就跳过，不覆盖已存在的环境变量。
+   必须在 require 数据层之前执行 —— 数据库走本地还是云端，就在那一刻定下。 */
+(function loadEnv() {
+  try {
+    const f = path.join(__dirname, '.env');
+    if (!fs.existsSync(f)) return;
+    for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.charAt(0) === '#') continue;
+      const i = t.indexOf('=');
+      if (i < 0) continue;
+      const k = t.slice(0, i).trim();
+      let v = t.slice(i + 1).trim();
+      if (v.length > 1 && (v[0] === '"' || v[0] === "'") && v[v.length - 1] === v[0]) v = v.slice(1, -1);
+      if (k && !(k in process.env)) process.env[k] = v;
+    }
+  } catch (e) { /* .env 坏了也不该让服务起不来 */ }
+})();
+
 const api = require('./server/api.js');   /* 账号 / 卦历（SQLite） */
 
 const ROOT = __dirname;
