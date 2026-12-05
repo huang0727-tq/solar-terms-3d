@@ -175,6 +175,7 @@
   function open() {
     build();
     if (!els.layer) return;
+    if (window.SET_PAUSE) window.SET_PAUSE('liuyao', true);
     reset();
     els.layer.classList.add('on');
     els.layer.setAttribute('aria-hidden', 'false');
@@ -182,6 +183,7 @@
 
   function close() {
     if (!els.layer) return;
+    if (window.SET_PAUSE) window.SET_PAUSE('liuyao', false);
     els.layer.classList.remove('on');
     els.layer.setAttribute('aria-hidden', 'true');
   }

@@ -162,6 +162,7 @@
 
     let dt = (now - last) / 1000;
     last = now;
+    if (window.SCENE_PAUSED) return;
     if (!isFinite(dt) || dt < 0) dt = .016;
     if (dt > .05) dt = .05;
     t += dt;

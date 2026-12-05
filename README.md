@@ -340,6 +340,22 @@
 
 > 高 DPI 屏（Windows 缩放 150% 以上）若仍觉得主界面发涩，是时光长河每帧全屏重绘渐变吃填充率，与 3D 无关。
 
+## 遮挡暂停（性能）
+
+详情页、起卦面板打开时，盘面被整层盖住，但各个环的 Canvas 还在按帧重绘——纯浪费。
+
+- `js/pause.js` 提供一个引用计数开关：`SET_PAUSE(key, on)`，全部注销后才恢复 `SCENE_PAUSED = false`
+- `app.js` 的主循环、`xiu / lonring / dou / guaqi / weatherfx` 五个环的首行都判 `window.SCENE_PAUSED`，为真直接 return（时间基准照常推进，恢复时不跳帧）
+- 详情页由 `applyDetail` / `closeDetail` 登记，起卦面板由 `LIUYAO.open` / `close` 登记
+
+实测（1280×880，无 GPU 软件渲染）：
+
+| 场景 | 优化前 | 优化后 |
+| --- | --- | --- |
+| 详情页 | 38.2 fps | **55.5 fps** |
+| 起卦面板 | 25.4 fps / 主线程 100.9% | **51.2 fps / 50.8%** |
+| 主界面 | 24.8 fps | 24.2 fps（本就满载渲染，无变化） |
+
 ## 代码要点
 
 - 数据只在 `js/data.js` 一处维护：浏览器里它挂到 `window`，服务端用 `node:vm` 执行同一文件取数据，前后端不会出现两份。

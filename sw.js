@@ -24,6 +24,7 @@ const CORE = [
   './css/qian.css',
   './css/liuyao.css',
   './css/splash.css',
+  './js/pause.js',
   './js/data.js',
   './js/houka.js',
   './js/solar.js',

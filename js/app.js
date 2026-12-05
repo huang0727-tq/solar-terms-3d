@@ -1,4 +1,4 @@
-/* 二十四节气 · 三维八卦盘 —— 主脚本
+﻿/* 二十四节气 · 三维八卦盘 —— 主脚本
  * 结构：数据 → 三维盘面 → 交互 → 介绍页路由
  * three.js 用动态 import 引入，因此本页可直接双击用浏览器打开（file://）
  */
@@ -951,6 +951,7 @@ function applyDetail(i){
   applyWeather(i);
   fillDetail(i);
   state.detail = true;
+  if (window.SET_PAUSE) window.SET_PAUSE('detail', true);
   document.body.classList.add('detail-open');
   detailEl.classList.add('open');
   detailEl.setAttribute('aria-hidden', 'false');
@@ -966,6 +967,7 @@ function closeDetail(){
     if (detailEl.contains(document.activeElement) && document.activeElement.blur) document.activeElement.blur();
   }
   state.detail = false;
+  if (window.SET_PAUSE) window.SET_PAUSE('detail', false);
   document.body.classList.remove('detail-open');
   detailEl.classList.remove('open');
   detailEl.setAttribute('aria-hidden', 'true');
@@ -1425,6 +1427,8 @@ let elapsed = 0;
 
 function frame(){
   requestAnimationFrame(frame);
+  /* 被全屏层盖住时整帧跳过，只把时间基准吃掉，恢复后不会跳帧 */
+  if (window.SCENE_PAUSED) { clock.getDelta(); return; }
   const dt = Math.min(clock.getDelta(), .05);
   elapsed += dt;
 
