@@ -341,6 +341,18 @@
     els.go.textContent = '再摇一卦';
     els.go.disabled = false;
     els.sub.textContent = '卦已成';
+
+    /* 存进账号的卦历：未登录时 ACCOUNT.saveCast 自己会跳过 */
+    if (root.ACCOUNT && root.ACCOUNT.saveCast) {
+      const vals = yaos.map(function (y) {
+        return y.yin ? (y.dong ? 6 : 8) : (y.dong ? 9 : 7);
+      });
+      root.ACCOUNT.saveCast({
+        lines: vals.join(','),
+        guaName: ben,
+        bianName: bian || ''
+      });
+    }
   }
 
   root.LIUYAO = { open: open, close: close, toggle: toggle, isOpen: isOpen };

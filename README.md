@@ -35,6 +35,13 @@
   js/dou.js           斗柄指向：盘外缘一根金针，按节气转，不随盘自转
   js/houka.js         三候手札的数据：72 候的白话描述 + 意象图形匹配规则
   js/houcal.js        七十二候总历：72 候铺成细带，与节气轴共用一套百分比
+  js/account.js      账号：登录注册弹窗、用户菜单、我的卦历
+  css/account.css    账号相关样式（沿用金线玻璃语言）
+  server/db.js       SQLite（node:sqlite 内置，零依赖）建库建表
+  server/auth.js     注册 / 登录 / 会话 / scrypt 密码哈希 / 失败限流
+  server/casts.js    卦历读写（一律从会话取 uid）
+  server/api.js      /api/auth/* 与 /api/casts* 的分发
+  data/app.db        SQLite 数据文件（git 忽略，删掉即清库）
   js/lonring.js       太阳黄经环：盘外一圈候刻 / 节气刻，金色日轮指今天的黄经
   js/xiu.js           二十八宿环：一圈宿名随天不动，月亮所在的那一宿亮起来
   js/qian.js         今日开卦签：点盘心，双鱼游出化签，一天一签（签号存 localStorage）
@@ -168,6 +175,30 @@
 
 文件：`js/liuyao.js`（含六十四卦卦辞）、`css/liuyao.css`
 对外接口：`LIUYAO.open()` / `close()` / `toggle()` / `isOpen()`
+
+## 账号与我的卦历
+
+起卦结果可以存进账号，回看最近 60 卦。
+
+- **数据库**：用 Node 自带的 `node:sqlite`，不装任何依赖，全部数据落在 `data/app.db` 一个文件里（已在 `.gitignore` 排除）。删掉这个文件就是清库。
+- **密码**：`crypto.scryptSync`（N=16384, r=8, p=1）加 16 字节随机盐，库里只有哈希和盐，没有明文。
+- **会话**：登录后服务端生成 32 字节随机 `sid`，写进 HttpOnly + SameSite=Lax 的 Cookie，`sessions` 表记 30 天有效期。
+- **限流**：同一 IP + 用户名，15 分钟内失败 8 次即短期锁定，只挡暴力猜密码。
+- **越权**：所有读写都从会话取 `uid`，不信任前端传来的用户标识；删除他人记录返回 404。
+
+接口：
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/api/auth/register` | 注册并直接登录，用户名 3–20 位（中文/字母/数字/下划线） |
+| POST | `/api/auth/login` | 登录 |
+| POST | `/api/auth/logout` | 退出并清除会话 |
+| GET | `/api/auth/me` | 当前用户，未登录返回 `{ user: null }` |
+| GET | `/api/casts?limit=60` | 我的卦历 |
+| POST | `/api/casts` | 存一卦，`lines` 为六位 6–9 的爻值 |
+| DELETE | `/api/casts/:id` | 删一条 |
+
+**注意**：GitHub Pages 只有静态文件，跑不了 Node，线上点登录会提示「需要本地服务」。想在线上用账号，得把 `server.js` 部署到能跑 Node 的地方。
 
 ## 今日开卦签
 

@@ -9,6 +9,7 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const vm = require('node:vm');
 const os = require('node:os');
+const api = require('./server/api.js');   /* 账号 / 卦历（SQLite） */
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 8787;
@@ -217,6 +218,9 @@ const server = http.createServer(async (req, res) => {
   /* --- 接口 --- */
   if (pathname.startsWith('/api/')) {
     try {
+      /* 账号与卦历先交给 server/api.js；它返回 false 才落回下面的只读接口 */
+      if (await api.handle(req, res, pathname)) return;
+
       if (pathname === '/api/all') {
         const { TERMS, DETAILS, WEATHER } = loadData();
         return sendJSON(res, 200, { terms: TERMS, details: DETAILS, weather: WEATHER, today: todayInfo() });
@@ -240,7 +244,7 @@ const server = http.createServer(async (req, res) => {
 
       return sendJSON(res, 404, {
         error: '没有这个接口',
-        endpoints: ['/api/all', '/api/terms', '/api/today', '/api/weather/:index', '/api/live']
+        endpoints: ['/api/all', '/api/terms', '/api/today', '/api/weather/:index', '/api/live', '/api/auth/me', '/api/casts']
       });
     } catch (e) {
       console.error('[api]', e);

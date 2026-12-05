@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="css/xiu.css">
 <link rel="stylesheet" href="css/qian.css">
 <link rel="stylesheet" href="css/liuyao.css">
+<link rel="stylesheet" href="css/account.css">
 <link rel="stylesheet" href="css/splash.css">
 </head>
 <body>
@@ -171,8 +172,59 @@
     <button type="button" id="bDetail" title="查看节气详情">详情</button>
     <button type="button" id="bCard" class="on" title="显示 / 隐藏左下信息卡">信息</button>
     <button type="button" id="bFull" title="全屏">全屏</button>
+    <button type="button" id="bUser" class="b-user" title="登录 / 注册">
+      <span class="b-user-ic" aria-hidden="true"></span>
+      <span class="b-user-name" id="bUserName">登录</span>
+    </button>
   </div>
 </header>
+
+<!-- 账号：用户菜单 / 登录注册 / 我的卦历（css/account.css + js/account.js） -->
+<div class="um" id="userMenu" role="menu">
+  <div class="um-head">
+    <b id="umName"></b>
+    <span id="umUser"></span>
+  </div>
+  <button type="button" id="umCasts" role="menuitem">我的卦历</button>
+  <button type="button" id="umOut" role="menuitem">退出登录</button>
+</div>
+
+<div id="authLayer" aria-hidden="true">
+  <div class="au-card" role="dialog" aria-modal="true" aria-labelledby="auTitle">
+    <button class="au-x" id="auClose" type="button" aria-label="关闭">×</button>
+    <h2 class="au-title" id="auTitle">登 录</h2>
+    <p class="au-desc" id="auDesc">登录后可以保存和回看自己的卦</p>
+    <div class="au-tabs">
+      <button type="button" data-tab="login" class="on">登录</button>
+      <button type="button" data-tab="reg">注册</button>
+    </div>
+    <form id="auForm" autocomplete="on">
+      <label class="au-field"><span>用户名</span>
+        <input name="username" type="text" maxlength="20" autocomplete="username" placeholder="3–20 位，中文 / 字母 / 数字" required>
+      </label>
+      <label class="au-field" id="auNickWrap" hidden><span>昵称（可留空）</span>
+        <input name="nickname" type="text" maxlength="20" placeholder="显示在右上角" autocomplete="nickname">
+      </label>
+      <label class="au-field"><span>密码</span>
+        <input name="password" type="password" maxlength="64" autocomplete="current-password" placeholder="至少 6 位" required>
+      </label>
+      <p class="au-err" id="auErr"></p>
+      <button class="au-submit" id="auSubmit" type="submit">进入</button>
+    </form>
+    <p class="au-foot">密码经 scrypt 加盐哈希后存储，服务端不保留明文</p>
+  </div>
+</div>
+
+<div id="castLayer" aria-hidden="true">
+  <div class="ct-card" role="dialog" aria-modal="true" aria-labelledby="ctTitle">
+    <div class="ct-head">
+      <h3 id="ctTitle">我的卦历</h3>
+      <span>最近 60 卦</span>
+      <button class="au-x" id="ctClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="ct-body" id="ctBody"></div>
+  </div>
+</div>
 
 <header class="head">
   <h1>二十四节气</h1>
@@ -409,6 +461,7 @@
   <script src="js/xiu.js"></script>
 <script src="js/qian.js"></script>
 <script src="js/liuyao.js"></script>
+<script src="js/account.js"></script>
 <script src="js/splash.js"></script>
 
 <script>
