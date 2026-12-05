@@ -1174,6 +1174,8 @@ window.addEventListener('pointerup', ev => {
   releasePointer(ev);
   if (pinch) return;               /* 还有一指按着，仍在捏合 */
   const wasDrag = dragMoved;
+  /* 按下时是否真的落在画布上：详情页 / 起卦面板 / 顶栏按钮都收不到 pointerdown */
+  const startedOnCanvas = pointerDown !== null;
   pointerDown = null;
   dragMoved = false;
   state.hover = false;
@@ -1182,6 +1184,10 @@ window.addEventListener('pointerup', ev => {
      提前清掉会让按钮打开错的节气 */
   if (ev.target === canvas){ setHoverTerm(-1); setHoverTri(null); }
   if (wasDrag) return;
+  /* 按下的位置不在画布上（点的是详情页、起卦面板或顶栏按钮），就不能拿松手坐标
+     去拾取节气，否则会「穿过」覆盖层，点到下面的盘面 */
+  if (!startedOnCanvas) return;
+  if (state.detail) return;
   const hit = pick(ev);
   if (hit >= 0) absorbOpen(hit, ev.clientX, ev.clientY);   // 点击节气 -> 飞出、吸收、光波，随后进详情
 });
