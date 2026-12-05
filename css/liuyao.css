@@ -21,7 +21,8 @@
   cursor:pointer;
   -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
   box-shadow:0 8px 24px rgba(0,0,0,.42);
-  transition:border-color .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease;
+  transition:border-color .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease,
+             opacity .3s ease, visibility .3s;
 }
 .ly-btn:hover{
   border-color:rgba(232,201,132,.72);
@@ -30,6 +31,10 @@
   box-shadow:0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(216,181,106,.12) inset;
 }
 .ly-btn:active{ transform:translateY(0) scale(.985); }
+
+/* 详情页右上角也有「返回盘面」，两个按钮会叠在一起 —— 详情页打开时直接收起。
+   这里不用过渡：详情页打开时页面渲染被暂停，过渡会卡在半路。 */
+body.detail-open .ly-btn{ display:none; }
 
 /* 按钮里那枚小铜钱 */
 .ly-ico{
