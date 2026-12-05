@@ -1,0 +1,20 @@
+﻿/* ============================================================
+   lonring.css · 太阳黄经环的承载画布
+   只是给 js/lonring.js 一块透明画布，绘制全在 canvas 里。
+   层级在长河之上、斗柄之下：针尖压在环上，不遮住太阳。
+   ============================================================ */
+#lonCanvas{
+  position:fixed; inset:0;
+  width:100%; height:100%;
+  display:block;
+  z-index:3;
+  pointer-events:none;
+  transition:opacity .32s ease;
+}
+
+/* 进介绍页跟着盘一起退场（style.css 里已有同类规则，这里补齐同层画布） */
+body.detail-open #lonCanvas{ opacity:0; }
+
+@media (max-width:720px){
+  #lonCanvas{ display:none; }
+}

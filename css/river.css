@@ -1,0 +1,25 @@
+/* ============================================================
+   river.css · 时光长河
+   只在桌面（宽度 >720px）出现；详情页打开时淡出。
+   画布铺满整屏：河能被抬到任意高度，不会在画布边界被切掉。
+   盘面轮廓由 js/river.js 抹掉，所以河水只在盘外看得见。
+   ============================================================ */
+
+#riverCanvas{
+  position:fixed;
+  left:0; right:0; top:0; bottom:0;
+  width:100%;
+  height:100%;
+  z-index:2;                 /* 盘面之上、信息卡(7)/时间轴(12)之下 */
+  pointer-events:none;
+  display:none;
+  opacity:0;
+  transition:opacity .55s ease;
+}
+
+@media (min-width:721px){
+  #riverCanvas{ display:block; opacity:1; }
+}
+
+/* 与信息卡、速度条同一套退让规则：进详情页就淡出 */
+body.detail-open #riverCanvas{ opacity:0; }

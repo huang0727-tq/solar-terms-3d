@@ -1,0 +1,132 @@
+/* ============================================================
+   guaqi.css · 盘心浮出的十二消息卦
+   悬停节气时出现，六爻自下而上点亮。
+   盘心是白色阴阳鱼，所以卦牌要自带一块深底，不然金色爻线糊成一片。
+   ============================================================ */
+
+#guaqi{
+  position:fixed;
+  left:0; top:0;
+  width:146px;
+  padding:13px 10px 11px;
+  z-index:3;
+  pointer-events:none;
+  opacity:0;
+  will-change:transform, opacity;
+  display:none;
+  text-align:center;
+  border-radius:16px;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(26,23,17,.90), rgba(10,13,20,.93) 68%),
+    rgba(10,13,20,.9);
+  box-shadow:
+    0 0 0 1px rgba(214,178,108,.22),
+    0 10px 30px rgba(0,0,0,.55),
+    inset 0 0 26px rgba(214,178,108,.07);
+}
+
+@media (min-width:721px){
+  #guaqi{ display:block; }
+}
+
+/* 浮出：scale + 上移，和悬停的渐亮同步 */
+#guaqi.on{
+  transition:opacity .26s ease;
+}
+
+/* 卦名：名字大一点，全名做小字 */
+#guaqi .gq-name{
+  margin-top:8px;
+  line-height:1.15;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+#guaqi .gq-name b{
+  font-size:18px;
+  font-weight:500;
+  letter-spacing:.18em;
+  color:#f0d9a8;
+  text-shadow:0 0 14px rgba(230,188,110,.55);
+}
+#guaqi .gq-name i{
+  font-style:normal;
+  font-size:9.5px;
+  letter-spacing:.20em;
+  color:rgba(226,206,166,.55);
+}
+
+#guaqi .gq-tip{
+  margin-top:4px;
+  font-size:10px;
+  letter-spacing:.14em;
+  color:rgba(222,204,168,.46);
+}
+
+/* ---- 六爻 ---- */
+#guaqi .gq-stack{
+  display:flex;
+  flex-direction:column-reverse;   /* 第 1 个是初爻，显示在最下面 */
+  align-items:center;
+  gap:6px;
+}
+
+.gq-yao{
+  position:relative;
+  width:58px;
+  height:6px;
+  border-radius:2px;
+  opacity:.12;
+  transition:opacity .26s ease, box-shadow .26s ease;
+}
+/* 点亮时才带延迟，熄灭是瞬时的 */
+.gq-yao.lit{
+  transition-delay:calc(var(--i, 0) * 88ms);
+  opacity:1;
+}
+
+/* 阳爻：一整条 */
+.gq-yao.yang::before{
+  content:'';
+  position:absolute;
+  left:0; right:0; top:0; bottom:0;
+  border-radius:2px;
+  background:linear-gradient(90deg, #b98b3f, #f6dca8 46%, #b98b3f);
+}
+/* 阴爻：断开两段 */
+.gq-yao.yin::before,
+.gq-yao.yin::after{
+  content:'';
+  position:absolute;
+  top:0; bottom:0;
+  width:24px;
+  border-radius:2px;
+  background:linear-gradient(90deg, #a8823f, #edcf98);
+}
+.gq-yao.yin::before{ left:0; }
+.gq-yao.yin::after{ right:0; }
+
+.gq-yao.lit.yang::before{
+  box-shadow:0 0 10px rgba(240,206,138,.60), 0 0 22px rgba(226,178,96,.30);
+}
+.gq-yao.lit.yin::before,
+.gq-yao.lit.yin::after{
+  box-shadow:0 0 8px rgba(232,196,128,.36);
+}
+
+@media (prefers-reduced-motion:reduce){
+  .gq-yao{ transition:none; }
+  .gq-yao.lit{ transition-delay:0ms; }
+}
+
+/* ---- 斗柄画布：铺满全屏，压在长河之上、界面元素之下 ---- */
+#douCanvas{
+  position:fixed;
+  left:0; right:0; top:0; bottom:0;
+  width:100%; height:100%;
+  z-index:3;
+  pointer-events:none;
+  display:none;
+}
+@media (min-width:721px){ #douCanvas{ display:block; } }

@@ -1,0 +1,119 @@
+﻿/* ============================================================
+   houcal.css · 七十二候总历（时间轴上方的一条细带）
+   桌面版才有；窄屏时间轴是抽屉，藏起来不添乱。
+   ============================================================ */
+
+/* 面板要让出 18px 给候带 */
+.tl{ height:122px; }
+.tl.folded{ height:30px; }
+
+.hc{
+  position:absolute; left:0; right:0; top:0; height:18px; z-index:2;
+}
+.tl[data-view="sun"] .hc{ display:none; }
+
+/* 只在「节气轴」视图里，轴和曲线各自让出顶上的 18px */
+.tl[data-view="axis"] .tl-axis{ top:18px; }
+.tl[data-view="axis"] .tl-sun{ top:18px; }
+
+.hc-clip{
+  position:absolute; inset:0;
+  overflow:hidden;
+}
+
+.hc-track{
+  position:relative; height:100%;
+  will-change:transform;
+}
+
+/* ---------- 一候一格 ---------- */
+.hc-seg{
+  position:absolute; bottom:4px;
+  height:5px; min-width:1px; padding:0;
+  box-sizing:border-box;
+  border:0; border-right:1px solid rgba(5,9,13,.62); border-radius:1px;
+  background:rgba(var(--hc-rgb,216,181,106),.26);
+  cursor:pointer;
+  transition:height .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+/* 季节色（与时间轴四季底色同源） */
+.hc-seg.s-spring{ --hc-rgb:111,191,155; }
+.hc-seg.s-summer{ --hc-rgb:221,127,95; }
+.hc-seg.s-autumn{ --hc-rgb:224,177,83; }
+.hc-seg.s-winter{ --hc-rgb:143,180,217; }
+
+/* 初 / 二 / 三候由浅到深，三格一组，一眼分得开 */
+.hc-seg[style*="--k:0"]{ background:rgba(var(--hc-rgb),.16); }
+.hc-seg[style*="--k:1"]{ background:rgba(var(--hc-rgb),.34); }
+.hc-seg[style*="--k:2"]{ background:rgba(var(--hc-rgb),.54); }
+
+/* 节气分界：每三格左侧一道竖线 */
+.hc-seg.is-first::before{
+  content:''; position:absolute; left:-1px; bottom:0; z-index:1;
+  width:1px; height:11px;
+  background:rgba(216,181,106,.46);
+}
+
+.hc-seg:hover,
+.hc-seg:focus-visible{
+  height:9px;
+  background:rgba(var(--hc-rgb),.88);
+  box-shadow:0 0 10px rgba(var(--hc-rgb),.6);
+  outline:none;
+}
+
+/* 此刻所在的那一候：金，常亮，不靠悬停 */
+.hc-seg.now{
+  height:9px;
+  background:linear-gradient(180deg, #ffe6b4, #e0b153);
+  box-shadow:0 0 10px rgba(247,206,132,.85), 0 0 2px rgba(255,240,206,.9);
+}
+.hc-seg.now:hover{ background:linear-gradient(180deg, #fff1d0, #ecc278); }
+
+/* ---------- 悬停气泡 ----------
+   挂在 body 上、position:fixed —— 时间轴面板是 overflow:hidden，
+   气泡若留在面板里会被裁得只剩一条。 */
+.hc-tip{
+  position:fixed; z-index:14;
+  width:226px;
+  transform:translate(-50%, -100%);
+  padding:8px 10px 9px;
+  font-size:9.5px; line-height:1.6; letter-spacing:.03em;
+  color:rgba(244,235,216,.86);
+  background:linear-gradient(160deg, rgba(18,25,32,.97), rgba(8,12,17,.98));
+  border:1px solid rgba(216,181,106,.30);
+  box-shadow:0 12px 28px rgba(0,0,0,.55);
+  opacity:0; pointer-events:none;
+  transition:opacity .16s ease;
+}
+.hc-tip.on{ opacity:1; }
+
+.hc-tip b{
+  display:block;
+  font-weight:400; font-size:9px; letter-spacing:.18em;
+  color:rgba(216,181,106,.86);
+}
+.hc-tip em{
+  display:block; margin-top:2px;
+  font-style:normal; font-size:13px; letter-spacing:.08em;
+  color:#f6e8cb;
+}
+.hc-tip span{
+  display:block; margin-top:1px;
+  font-size:8.5px; letter-spacing:.1em;
+  color:rgba(239,230,211,.42);
+}
+.hc-tip p{
+  margin:6px 0 0; padding-top:6px;
+  border-top:1px solid rgba(216,181,106,.14);
+  color:rgba(239,230,211,.62);
+}
+
+/* ---------- 窄屏：候带丢掉 ---------- */
+@media (max-width:720px){
+  .hc{ display:none; }
+  .tl{ height:auto; }
+  .tl[data-view="axis"] .tl-axis{ top:0; }
+  .tl[data-view="axis"] .tl-sun{ top:0; }
+}

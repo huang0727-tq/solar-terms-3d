@@ -1,0 +1,113 @@
+/* ============================================================
+   houka.css · 三候手札
+   详情页原来三候是一行三格、只有四个字的候名；
+   这里改成三张独立的手札卡：候名 + 一句意境描述 + 一个意象图形，
+   进页面时逐张浮上来（跟吸收动效一个节奏）。
+   ============================================================ */
+
+.d-hou{
+  margin-top:24px;
+  display:grid !important;
+  grid-template-columns:repeat(3, 1fr) !important;
+  gap:10px !important;
+  background:none !important;
+  border:0 !important;
+}
+
+.hou{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(180deg, rgba(22,26,33,.70), rgba(10,14,20,.86)) !important;
+  border:1px solid rgba(239,230,211,.10);
+  border-radius:3px;
+  padding:14px 14px 12px !important;
+  display:flex; flex-direction:column; gap:7px;
+  /* 没进视口前先压下去，进页面时浮上来 */
+  opacity:0;
+  transform:translateY(12px);
+}
+.hou.in{
+  opacity:1;
+  transform:none;
+  transition:opacity .52s ease, transform .52s cubic-bezier(.22,.9,.3,1);
+  transition-delay:calc(var(--k, 0) * 110ms);
+}
+.hou[data-k="0"]{ --k:0; }
+.hou[data-k="1"]{ --k:1; }
+.hou[data-k="2"]{ --k:2; }
+
+/* 卡片顶上那一道细金线，像笺纸的界行 */
+.hou::before{
+  content:'';
+  position:absolute;
+  left:14px; right:14px; top:0;
+  height:1px;
+  background:linear-gradient(90deg, transparent, var(--acc), transparent);
+  opacity:.42;
+}
+
+.hou .h-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.hou .h-k{
+  font-size:9.5px;
+  letter-spacing:.20em;
+  color:var(--acc);
+  opacity:.88;
+}
+
+.hou .h-ico{
+  color:var(--acc);
+  opacity:.62;
+  line-height:0;
+}
+.hou .h-ico svg{
+  width:26px; height:26px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.05;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.hou .h-v{
+  font-size:16.5px !important;
+  letter-spacing:.10em;
+  color:#f4ead6;
+  font-weight:400;
+  margin:0;
+  line-height:1.3;
+}
+
+.hou .h-t{
+  margin:0;
+  font-size:11.5px;
+  line-height:1.75;
+  letter-spacing:.02em;
+  color:rgba(236,226,208,.56);
+}
+
+.hou .h-n{
+  margin-top:auto;
+  padding-top:2px;
+  font-size:9px;
+  letter-spacing:.12em;
+  color:rgba(239,230,211,.26) !important;
+}
+
+/* 窄屏：还是竖着排，但别贴着边 */
+@media (max-width:720px){
+  .d-hou{ grid-template-columns:1fr !important; gap:8px !important; }
+  .hou{ padding:12px 13px 10px !important; }
+  .hou .h-v{ font-size:15px !important; }
+  .hou .h-t{ font-size:11px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .hou{ opacity:1; transform:none; }
+  .hou.in{ transition:none; }
+}

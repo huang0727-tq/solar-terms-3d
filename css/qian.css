@@ -1,0 +1,159 @@
+﻿/* ============================================================
+   qian.css · 今日开卦签
+   一支竖签，从盘心被抽出来，升到盘面上方展开。
+   竖排（writing-mode: vertical-rl），右起向左读，像真的签。
+   ============================================================ */
+#qian{
+  position:fixed; inset:0; z-index:16;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:16px;
+  padding-bottom:4vh;
+  background:radial-gradient(circle at 50% 46%, rgba(4,8,12,.26), rgba(2,4,7,.48));
+  opacity:0; visibility:hidden;
+  transition:opacity .34s ease, visibility .34s;
+}
+#qian.on{ opacity:1; visibility:visible; }
+
+/* ---------- 签身 ---------- */
+.q-card{
+  position:relative;
+  width:214px;
+  padding:18px 16px 16px;
+  margin-top:-18px;
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  background:
+    linear-gradient(180deg, rgba(238,228,204,.06), rgba(238,228,204,0) 18%),
+    linear-gradient(168deg, #16130e 0%, #1d1913 42%, #100d09 100%);
+  border:1px solid rgba(216,181,106,.42);
+  box-shadow:
+    0 26px 70px rgba(0,0,0,.66),
+    inset 0 0 40px rgba(216,181,106,.06);
+  transform-origin:center;
+}
+/* 签两边各压一道细金线，像木牌包边 */
+.q-card::before,
+.q-card::after{
+  content:''; position:absolute; top:8px; bottom:8px; width:1px;
+  background:linear-gradient(180deg, transparent, rgba(216,181,106,.34), transparent);
+}
+.q-card::before{ left:7px; }
+.q-card::after{ right:7px; }
+
+/* 签号 */
+.q-no{
+  font-size:8px; letter-spacing:.26em;
+  color:rgba(216,181,106,.62);
+}
+.q-no b{
+  font-weight:400; font-size:12px; letter-spacing:.08em;
+  color:#f0d9a6;
+  margin:0 2px;
+}
+
+/* 竖排正文 */
+.q-vert{
+  writing-mode:vertical-rl;
+  text-orientation:upright;
+  height:238px;
+  padding:4px 0;
+  border-top:1px solid rgba(216,181,106,.14);
+  border-bottom:1px solid rgba(216,181,106,.14);
+  text-align:left;
+}
+.q-hou{
+  display:block;
+  margin:0 0 0 2px;
+  font-size:22px; font-weight:400; line-height:1.34;
+  letter-spacing:.22em;
+  color:#f7ead0;
+  text-shadow:0 0 18px rgba(240,206,140,.28);
+}
+.q-txt{
+  display:block;
+  margin:14px 0 0;
+  font-size:11.5px; line-height:1.95;
+  letter-spacing:.16em;
+  color:rgba(239,230,211,.66);
+  max-height:238px;
+}
+
+/* 底部：日期 / 节气·候序 */
+.q-foot{
+  width:100%;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:8.5px; letter-spacing:.14em;
+  color:rgba(239,230,211,.34);
+}
+.q-foot i{
+  flex:1; height:1px; margin:0 8px;
+  background:linear-gradient(90deg, transparent, rgba(216,181,106,.3), transparent);
+}
+
+/* 今日宜 */
+.q-yi{
+  width:100%;
+  padding-top:10px;
+  border-top:1px solid rgba(216,181,106,.14);
+  text-align:center;
+}
+.q-yi b{
+  display:block;
+  font-weight:400; font-size:8px; letter-spacing:.28em;
+  color:rgba(216,181,106,.6);
+}
+.q-yi p{
+  margin:6px 0 0;
+  font-size:10.5px; line-height:1.85; letter-spacing:.06em;
+  color:rgba(239,230,211,.62);
+}
+
+/* 提示 */
+#qian .q-tip{
+  margin:0;
+  font-size:9px; letter-spacing:.2em;
+  color:rgba(239,230,211,.30);
+}
+
+/* ---------- 八卦浮起、放大、化签 ---------- */
+.q-tai{
+  position:absolute; left:50%; top:50%;
+  width:92px; height:92px; margin:-46px 0 0 -46px;
+  z-index:2; opacity:0; pointer-events:none;
+  will-change:transform,opacity; transform-origin:50% 50%;
+}
+.q-tai svg{ width:100%; height:100%; overflow:visible; display:block; }
+  .q-tai .t-back{ fill:#141a24; }
+  .q-tai .t-ring{ fill:none; stroke:#d1a95f; stroke-width:1.7; }
+  .q-tai .t-yang{ fill:#efe4c9; filter:drop-shadow(0 0 14px rgba(239,228,201,.32)); }
+  .q-tai .t-yin{ fill:#1a2130; stroke:rgba(209,169,95,.7); stroke-width:1.2; }
+  .q-tai .t-eye-y{ fill:#f6ecd6; stroke:#c9a35c; stroke-width:.9; }   /* 黑鱼身上的白点 */
+  .q-tai .t-eye-i{ fill:#0a0d12; }                                    /* 白鱼身上的黑点 */
+
+.q-flash{
+  position:absolute; left:50%; top:50%; width:150px; height:150px;
+  margin:-75px 0 0 -75px; border-radius:50%;
+  background:radial-gradient(circle, rgba(255,246,222,.95), rgba(232,201,138,.55) 34%, rgba(232,201,138,0) 70%);
+  opacity:0; pointer-events:none; z-index:3;
+  will-change:transform,opacity;
+}
+
+/* 太极归位后从盘心荡开的光波：两道细环，不填色 */
+.q-wave{
+  position:absolute; left:50%; top:50%; width:120px; height:120px;
+  margin:-60px 0 0 -60px; border-radius:50%;
+  border:3px solid rgba(255,242,214,.98);
+  box-shadow:
+    0 0 42px rgba(244,210,146,.85),
+    0 0 12px rgba(255,249,232,.95),
+    inset 0 0 30px rgba(244,210,146,.6);
+  opacity:0; pointer-events:none; z-index:3;
+  will-change:transform,opacity;
+}
+.q-wave-2{ border-width:1.6px; box-shadow:0 0 26px rgba(244,210,146,.62); }
+
+
+/* 窄屏不出签（桌面才有这块） */
+@media (max-width:720px){
+  #qian{ display:none; }
+}

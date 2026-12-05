@@ -1,0 +1,10 @@
+{
+  "name": "solar-terms-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "二十四节气 · 三维八卦盘（前端静态页 + 零依赖本地服务）",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}

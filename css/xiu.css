@@ -1,0 +1,19 @@
+﻿/* ============================================================
+   xiu.css · 二十八宿环的承载画布
+   只是给 js/xiu.js 一块透明画布，绘制全在 canvas 里。
+   和节气盘同心但不同转：盘可以转，天球不动。
+   ============================================================ */
+#xiuCanvas{
+  position:fixed; inset:0;
+  width:100%; height:100%;
+  display:block;
+  z-index:3;
+  pointer-events:none;
+  transition:opacity .32s ease;
+}
+
+body.detail-open #xiuCanvas{ opacity:0; }
+
+@media (max-width:720px){
+  #xiuCanvas{ display:none; }
+}

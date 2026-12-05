@@ -1,0 +1,18 @@
+﻿/* ============================================================
+   splash.css · 雨雪落盘的承载画布
+   压在盘面之上、斗柄与黄经环之下：雨从前景落下，落到盘上溅开。
+   ============================================================ */
+#splashCanvas{
+  position:fixed; inset:0;
+  width:100%; height:100%;
+  display:block;
+  z-index:2;
+  pointer-events:none;
+  transition:opacity .4s ease;
+}
+
+body.detail-open #splashCanvas{ opacity:0; }
+
+@media (max-width:720px){
+  #splashCanvas{ display:none; }
+}

@@ -1,0 +1,37 @@
+/* ============================================================
+   weatherfx.css · 详情页「节气天候动画」舞台
+   只在介绍页里出现，画布内容由 js/weatherfx.js 绘制。
+   ============================================================ */
+
+.wx-stage{
+  grid-column:1 / -1;
+  position:relative;
+  height:132px;
+  margin:-2px 0 4px;
+  overflow:hidden;
+  border:1px solid rgba(239,230,211,.1);
+  background:#070b0f;
+}
+
+.wx-stage canvas{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  display:block;
+}
+
+/* 上下压暗，让动画带和卡片本身的深色接得住 */
+.wx-stage::after{
+  content:'';
+  position:absolute; inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(6,10,14,.5) 0%,
+    rgba(6,10,14,0) 38%,
+    rgba(6,10,14,.16) 72%,
+    rgba(6,10,14,.62) 100%);
+}
+
+/* 窄屏（不做专门适配，只保证不撑坏） */
+@media (max-width:720px){
+  .wx-stage{ height:104px; }
+}

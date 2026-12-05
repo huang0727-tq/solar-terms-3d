@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>二十四节气 · 三维八卦盘</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230c1218' stroke='%23c9a227' stroke-width='1.4'/%3E%3Cpath d='M16 1a15 15 0 0 1 0 30 7.5 7.5 0 0 1 0-15 7.5 7.5 0 0 0 0-15z' fill='%23e8e2d2'/%3E%3Ccircle cx='16' cy='8.6' r='2.3' fill='%230c1218'/%3E%3Ccircle cx='16' cy='23.4' r='2.3' fill='%23e8e2d2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/timeline.css">
+<link rel="stylesheet" href="css/absorb.css">
+<link rel="stylesheet" href="css/search.css">
+<link rel="stylesheet" href="css/weatherfx.css">
+<link rel="stylesheet" href="css/river.css">
+<link rel="stylesheet" href="css/guaqi.css">
+<link rel="stylesheet" href="css/houka.css">
+<link rel="stylesheet" href="css/houcal.css">
+<link rel="stylesheet" href="css/lonring.css">
+  <link rel="stylesheet" href="css/xiu.css">
+<link rel="stylesheet" href="css/qian.css">
+<link rel="stylesheet" href="css/splash.css">
+</head>
+<body>
+<!-- 天气图标（线性 SVG，颜色跟随 currentColor） -->
+<svg class="wx-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="w-sun" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="8.5"/>
+      <path d="M24 5v6M24 37v6M5 24h6M37 24h6M11.5 11.5l4.2 4.2M32.3 32.3l4.2 4.2M36.5 11.5l-4.2 4.2M15.7 32.3l-4.2 4.2"/>
+    </symbol>
+    <symbol id="w-cloud" viewBox="0 0 48 48">
+      <path d="M15.5 31h17.2a5.3 5.3 0 0 0 .4-10.6 8.2 8.2 0 0 0-15.6-1.9A4.8 4.8 0 0 0 15.5 31Z"/>
+    </symbol>
+    <symbol id="w-rain" viewBox="0 0 48 48">
+      <path d="M15.5 26h17.2a5.3 5.3 0 0 0 .4-10.6 8.2 8.2 0 0 0-15.6-1.9A4.8 4.8 0 0 0 15.5 26Z"/>
+      <path d="M18.5 32.5 16 40M25 32.5 22.5 40M31.5 32.5 29 40"/>
+    </symbol>
+    <symbol id="w-storm" viewBox="0 0 48 48">
+      <path d="M15.5 25h17.2a5.3 5.3 0 0 0 .4-10.6 8.2 8.2 0 0 0-15.6-1.9A4.8 4.8 0 0 0 15.5 25Z"/>
+      <path d="M26 29l-4.5 8.5H26L23 44"/>
+    </symbol>
+    <symbol id="w-snow" viewBox="0 0 48 48">
+      <path d="M24 8v32M9.5 16l29 16M38.5 16l-29 16"/>
+      <path d="M24 13.5l-3.6-3.6M24 13.5l3.6-3.6M24 34.5l-3.6 3.6M24 34.5l3.6 3.6"/>
+    </symbol>
+    <symbol id="w-fog" viewBox="0 0 48 48">
+      <path d="M11 18h26M8 26h32M13 34h22"/>
+    </symbol>
+  <symbol id="hk-plant" viewBox="0 0 28 28">
+    <path d="M14 23V10"/><path d="M14 14c0-4-3-6-7-6 0 4 3 6 7 6z"/>
+    <path d="M14 12c0-4 3-6 7-6 0 4-3 6-7 6z"/>
+  </symbol>
+  <symbol id="hk-snow" viewBox="0 0 28 28">
+    <path d="M14 4v20M5.3 9l17.4 10M5.3 19L22.7 9"/>
+    <path d="M14 8l-3-2M14 8l3-2M14 20l-3 2M14 20l3 2"/>
+  </symbol>
+  <symbol id="hk-bird" viewBox="0 0 28 28">
+    <path d="M4 15c4-5 7-5 10 0 3-5 6-5 10 0"/>
+    <path d="M14 15v5"/>
+  </symbol>
+  <symbol id="hk-insect" viewBox="0 0 28 28">
+    <ellipse cx="14" cy="17" rx="5" ry="6"/>
+    <path d="M14 11V5M11 7L8 4M17 7l3-3M9 15l-4 1M19 15l4 1M9 20l-4 2M19 20l4 2"/>
+  </symbol>
+  <symbol id="hk-water" viewBox="0 0 28 28">
+    <path d="M4 11c3-3 5-3 8 0s5 3 8 0"/>
+    <path d="M4 17c3-3 5-3 8 0s5 3 8 0"/>
+  </symbol>
+  <symbol id="hk-fish" viewBox="0 0 28 28">
+    <path d="M6 14c4-5 12-5 16 0-4 5-12 5-16 0z"/>
+    <path d="M22 14l4-3v6z"/>
+    <circle cx="10" cy="13" r=".9"/>
+  </symbol>
+  <symbol id="hk-thunder" viewBox="0 0 28 28">
+    <path d="M16 3L8 16h6l-2 9 9-13h-6z"/>
+  </symbol>
+  <symbol id="hk-rainbow" viewBox="0 0 28 28">
+    <path d="M3 21a11 11 0 0 1 22 0"/><path d="M7.5 21a6.5 6.5 0 0 1 13 0"/>
+    <path d="M12 21a2 2 0 0 1 4 0"/>
+  </symbol>
+  <symbol id="hk-wind" viewBox="0 0 28 28">
+    <path d="M3 10h12a3 3 0 1 0-3-3"/>
+    <path d="M3 15h16a3 3 0 1 1-3 3"/>
+    <path d="M5 20h7"/>
+  </symbol>
+  <symbol id="hk-sun" viewBox="0 0 28 28">
+    <circle cx="14" cy="14" r="5"/>
+    <path d="M14 3v3M14 22v3M3 14h3M22 14h3M6.2 6.2l2.1 2.1M19.7 19.7l2.1 2.1M21.8 6.2l-2.1 2.1M8.3 19.7l-2.1 2.1"/>
+  </symbol>
+  <symbol id="hk-moon" viewBox="0 0 28 28">
+    <path d="M17 4a10 10 0 1 0 7 16A10 10 0 0 1 17 4z"/>
+  </symbol>
+  <symbol id="hk-beast" viewBox="0 0 28 28">
+    <ellipse cx="14" cy="18.4" rx="5.4" ry="4.4"/>
+    <circle cx="7.6" cy="11.6" r="2.1"/><circle cx="11.6" cy="9" r="2.1"/>
+    <circle cx="16.4" cy="9" r="2.1"/><circle cx="20.4" cy="11.6" r="2.1"/>
+  </symbol>  <symbol id="hk-earth" viewBox="0 0 28 28">
+    <path d="M3 22h22"/><path d="M6 22l5-9 4 5 3-4 4 8"/>
+  </symbol>
+  </defs>
+</svg>
+<div id="bg"></div>
+<div id="tint"></div>
+<div id="veil"></div>
+<canvas id="scene"></canvas>
+<!-- 八卦盘下方的时光长河（仅桌面显示，js/river.js 绘制） -->
+<canvas id="riverCanvas" aria-hidden="true"></canvas>
+
+<!-- 盘心浮出的十二消息卦：悬停节气时出现，六爻自下而上点亮 -->
+<!-- 斗柄指向：盘外缘的一根金针，按节气转，不随盘自转 -->
+<!-- 太阳黄经环：盘外缘一圈候刻，金色日轮停在今天太阳所在的黄经上 -->
+<!-- 雨雪落盘：雨点雪片落到盘面上溅开、积成水痕（js/splash.js） -->
+<canvas id="splashCanvas" aria-hidden="true"></canvas>
+<canvas id="lonCanvas" aria-hidden="true"></canvas>
+<canvas id="xiuCanvas" aria-hidden="true"></canvas>
+<canvas id="douCanvas" aria-hidden="true"></canvas>
+
+<div id="guaqi" aria-hidden="true">
+  <div class="gq-stack">
+    <span class="gq-yao" style="--i:0"></span>
+    <span class="gq-yao" style="--i:1"></span>
+    <span class="gq-yao" style="--i:2"></span>
+    <span class="gq-yao" style="--i:3"></span>
+    <span class="gq-yao" style="--i:4"></span>
+    <span class="gq-yao" style="--i:5"></span>
+  </div>
+  <div class="gq-name"><b></b><i></i></div>
+  <div class="gq-tip"></div>
+</div>
+
+<!-- ===== 顶部工作台 ===== -->
+<header class="bench">
+  <div class="bench-brand">
+    <span class="bench-logo"></span>
+    <b>二十四节气</b>
+    <span class="bench-sub">三维八卦盘</span>
+  </div>
+  <nav class="bench-season">
+    <button type="button" data-season="spring"><i></i>春</button>
+    <button type="button" data-season="summer"><i></i>夏</button>
+    <button type="button" data-season="autumn"><i></i>秋</button>
+    <button type="button" data-season="winter"><i></i>冬</button>
+  </nav>
+  <div class="bench-search">
+    <button type="button" class="s-toggle" id="sToggle" aria-label="搜索节气" aria-expanded="false"></button>
+    <input type="search" id="searchInput" placeholder="搜索节气" autocomplete="off" spellcheck="false" aria-label="搜索节气">
+    <span class="s-glass" aria-hidden="true"></span>
+    <ul class="search-list" id="searchList" role="listbox" hidden></ul>
+  </div>
+  <div class="bench-tools">
+    <button type="button" id="bToday" title="回到当前节气">今</button>
+    <button type="button" id="bYear" title="全年时间轴 · 昼长曲线">年</button>
+    <button type="button" id="bDetail" title="查看节气详情">详情</button>
+    <button type="button" id="bCard" class="on" title="显示 / 隐藏左下信息卡">信息</button>
+    <button type="button" id="bFull" title="全屏">全屏</button>
+  </div>
+</header>
+
+<header class="head">
+  <h1>二十四节气</h1>
+  <div class="sub">TWENTY-FOUR SOLAR TERMS · 三维八卦盘</div>
+</header>
+
+<aside class="info">
+  <div class="eyebrow">
+    <span class="dot" id="iDot"></span>
+    <span id="iSeason">冬</span>
+    <span style="opacity:.45">·</span>
+    <span id="iRange">11.22 – 12.06</span>
+  </div>
+  <div class="name-row">
+    <h2 id="iName">小雪</h2>
+    <span class="tag" id="iTag">当前</span>
+    <span class="now" id="iNow" hidden></span>
+  </div>
+  <p class="rom" id="iRom">xiǎo xuě · Minor Snow</p>
+  <p class="desc" id="iDesc"></p>
+  <p class="next" id="iNext"><span id="iNextMain"></span><em id="iNextSub"></em></p>
+  <button class="enter" id="iEnter" type="button"><span class="lbl-full">查看节气详情 →</span><span class="lbl-mini">详情 →</span></button>
+  <p class="api" id="iApi"><b></b><span id="iApiText">内置数据</span></p>
+</aside>
+
+<!-- 卦位悬停说明，跟随鼠标 -->
+<div class="tri-tip" id="triTip" aria-hidden="true"></div>
+
+<div class="controls">
+  <div class="row">
+    <button data-speed="0.5">缓</button>
+    <button data-speed="1" class="on">常</button>
+    <button data-speed="2.6">快</button>
+    <button data-pause="1">停</button>
+  </div>
+  <div class="hint">左右拖=转动 · 上下拖=俯仰 · 双击复位 · 滚轮缩放</div>
+</div>
+
+<!-- ===== 全年时间轴 · 日出日落 / 昼长曲线 ===== -->
+<div class="tl-mask" id="tlMask"></div>
+<section class="tl" id="timeline" data-view="axis" aria-label="全年节气时间轴与昼长曲线">
+  <div class="tl-head">
+    <b class="tl-title"><i></i>节气年 <em>2026</em></b>
+    <div class="tl-tabs">
+      <button type="button" data-view="axis" class="on">节气轴</button>
+      <button type="button" data-view="sun">昼长</button>
+    </div>
+    <div class="tl-day" id="tlDay"></div>
+    <button class="tl-fold" id="tlFold" type="button">收起</button>
+  </div>
+  <div class="tl-body">
+    <!-- 七十二候总历：一格一候，与下面的节气轴严格对齐 -->
+    <div class="hc" id="hcStrip">
+      <div class="hc-clip"><div class="hc-track" id="hcTrack"></div></div>
+    </div>
+    <div class="tl-axis" id="tlAxis"><div class="tl-track" id="tlTrack"></div></div>
+    <div class="tl-sun" id="tlSun"><svg id="tlSvg"></svg><div class="tl-tip" id="tlTip"></div></div>
+  </div>
+</section>
+
+<!-- ===== 节气介绍页 ===== -->
+<section id="detail" aria-hidden="true">
+  <div class="d-panel" id="dPanel">
+    <button class="d-close" id="dClose" type="button">← 返回盘面</button>
+
+    <div class="d-top">
+      <div class="d-meta">
+        <span class="d-chip" id="dSeason">冬</span>
+        <span>第 <b id="dIndex">23</b> 位</span>
+        <span class="sep">·</span>
+        <span>太阳黄经 <b id="dLon">240°</b></span>
+        <span class="sep">·</span>
+        <span id="dRange">11.22 – 12.06</span>
+      </div>
+      <h2 id="dName">小雪</h2>
+      <p class="d-rom" id="dRom">xiǎo xuě · Minor Snow</p>
+      <p class="d-time" id="dTime"></p>
+    </div>
+
+    <p class="d-desc" id="dDesc"></p>
+    <!-- 节气典型天候 -->
+    <section class="d-wx" id="dWx">
+      <!-- 节气天候动画：具体画面由 js/weatherfx.js 按该节气的天气绘制 -->
+      <div class="wx-stage" id="wxStage" aria-hidden="true"><canvas id="wxCanvas"></canvas></div>
+      <div class="wx-head">
+        <svg class="wx-ico" viewBox="0 0 48 48" aria-hidden="true"><use id="dWxUse" href="#w-cloud"></use></svg>
+        <div class="wx-lead">
+          <b id="dWxSky">阴，高山见初雪</b>
+          <span id="dWxTemp">5℃ ~ 12℃</span>
+        </div>
+        <span class="wx-src" id="dWxSrc">节气典型天候 · 四川盆地参考</span>
+      </div>
+      <ul class="wx-list">
+        <li><i>降水</i><b id="dWxRain">1–5 mm</b></li>
+        <li><i>相对湿度</i><b id="dWxHum">78%</b></li>
+        <li><i>风向风力</i><b id="dWxWind">北风 2 级</b></li>
+        <li><i>日照时数</i><b id="dWxSun">2.4 h</b></li>
+      </ul>
+      <p class="wx-tip" id="dWxTip">城里少见雪，山上先白了一层。</p>
+    </section>
+
+    <div class="d-hou" id="dHou">
+      <article class="hou" data-k="0">
+        <div class="h-top">
+          <span class="h-k">初候</span>
+          <span class="h-ico"><svg viewBox="0 0 28 28" aria-hidden="true"><use id="dI0" href="#hk-plant"></use></svg></span>
+        </div>
+        <h4 class="h-v" id="dH0"></h4>
+        <p class="h-t" id="dT0"></p>
+        <span class="h-n">交节后 1–5 日</span>
+      </article>
+      <article class="hou" data-k="1">
+        <div class="h-top">
+          <span class="h-k">二候</span>
+          <span class="h-ico"><svg viewBox="0 0 28 28" aria-hidden="true"><use id="dI1" href="#hk-plant"></use></svg></span>
+        </div>
+        <h4 class="h-v" id="dH1"></h4>
+        <p class="h-t" id="dT1"></p>
+        <span class="h-n">交节后 6–10 日</span>
+      </article>
+      <article class="hou" data-k="2">
+        <div class="h-top">
+          <span class="h-k">三候</span>
+          <span class="h-ico"><svg viewBox="0 0 28 28" aria-hidden="true"><use id="dI2" href="#hk-plant"></use></svg></span>
+        </div>
+        <h4 class="h-v" id="dH2"></h4>
+        <p class="h-t" id="dT2"></p>
+        <span class="h-n">交节后 11–15 日</span>
+      </article>
+    </div>
+
+    <section class="d-years">
+      <h3>历年交节时刻</h3>
+      <ul id="dYears"></ul>
+    </section>
+
+    <div class="d-grid">
+      <div class="d-card">
+        <h3>民间习俗</h3>
+        <p id="dCustom"></p>
+      </div>
+      <div class="d-card">
+        <h3>农事节令</h3>
+        <p id="dFarm"></p>
+      </div>
+    </div>
+
+    <blockquote class="d-poem">
+      <p id="dPoem"></p>
+      <cite id="dPoemSrc"></cite>
+    </blockquote>
+
+    <div class="d-nav">
+      <button id="dPrev" type="button"><span class="n-k">上一节气</span><span class="n-v" id="dPrevN"></span></button>
+      <button id="dNext" type="button"><span class="n-k">下一节气</span><span class="n-v" id="dNextN"></span></button>
+    </div>
+  </div>
+</section>
+
+<div id="loader"><div><div class="ring"></div><p>布阵中</p></div></div>
+<!-- 七十二候的悬停气泡：挂在 body 上，浮在时间轴面板之外，不会被面板的 overflow 裁掉 -->
+<div class="hc-tip" id="hcTip" aria-hidden="true"></div>
+<!-- 今日开卦签：点盘心的阴阳鱼抽一支，一天一支 -->
+<div id="qian" aria-hidden="true">
+  <!-- 抽签时盘心这枚太极放大、高速旋转，塌缩成签 -->
+  <div class="q-tai" id="qTai" aria-hidden="true">
+    <svg viewBox="-70 -70 140 140">
+      <circle class="t-back" cx="0" cy="0" r="64" />
+      <circle class="t-ring" cx="0" cy="0" r="63" />
+      <path class="t-yang" d="M0,-60 A60,60 0 0 1 0,60 A30,30 0 0 1 0,0 A30,30 0 0 0 0,-60 Z"/>
+      <circle class="t-eye-y" cx="0" cy="-30" r="9"/>
+      <path class="t-yin" d="M0,-60 A60,60 0 0 0 0,60 A30,30 0 0 0 0,0 A30,30 0 0 1 0,-60 Z"/>
+      <circle class="t-eye-i" cx="0" cy="30" r="9"/>
+    </svg>
+  </div>
+  <div class="q-flash" id="qFlash" aria-hidden="true"></div>
+  <div class="q-wave" id="qWave" aria-hidden="true"></div>
+  <div class="q-wave q-wave-2" id="qWave2" aria-hidden="true"></div>
+  <div class="q-card" id="qCard">
+    <span class="q-no q-rise">第 <b id="qNo">01</b> 签</span>
+    <div class="q-vert q-rise">
+      <h3 class="q-hou" id="qHou"></h3>
+      <p class="q-txt" id="qTxt"></p>
+    </div>
+    <div class="q-foot q-rise">
+      <span id="qDate"></span><i></i><span id="qTerm"></span>
+    </div>
+    <div class="q-yi q-rise">
+      <b>今日宜</b>
+      <p id="qYi"></p>
+    </div>
+  </div>
+  <p class="q-tip">点签或盘心收起 · Esc</p>
+</div>
+<div id="fallback"><p>当前浏览器未能启用 WebGL<br>请更换 Chrome / Edge / Safari 最新版后重试</p></div>
+
+<script src="js/data.js"></script>
+<script src="js/houka.js"></script>
+<script src="js/solar.js"></script>
+<script src="js/sun.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/search.js"></script>
+<script src="js/weatherfx.js"></script>
+<script src="js/absorb.js"></script>
+<script src="js/app.js"></script>
+<script src="js/river.js"></script>
+<script src="js/guaqi.js"></script>
+<script src="js/dou.js"></script>
+<script src="js/houcal.js"></script>
+<script src="js/lonring.js"></script>
+  <script src="js/xiu.js"></script>
+<script src="js/qian.js"></script>
+<script src="js/splash.js"></script>
+</body>
+</html>

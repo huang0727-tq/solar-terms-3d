@@ -1,0 +1,194 @@
+/* ============================================================
+   顶部工作台 · 节气搜索
+   与 style.css 的 .bench 同一行，靠右摆放。
+   ============================================================ */
+
+.bench-search{
+  position:relative;
+  display:flex;
+  align-items:center;
+  flex:none;
+}
+
+.bench-search input{
+  width:126px;
+  height:26px;
+  padding:0 26px 0 10px;
+  font-family:inherit;
+  font-size:10px;
+  letter-spacing:.1em;
+  color:#f2e8d4;
+  background:rgba(216,181,106,.05);
+  border:1px solid rgba(216,181,106,.16);
+  border-radius:2px;
+  outline:none;
+  -webkit-appearance:none;
+  appearance:none;
+  transition:width .3s cubic-bezier(.22,.7,.3,1), border-color .25s ease, background .25s ease;
+}
+.bench-search input::placeholder{
+  color:rgba(239,230,211,.34);
+  letter-spacing:.14em;
+}
+.bench-search input::-webkit-search-cancel-button,
+.bench-search input::-webkit-search-decoration{ -webkit-appearance:none; display:none; }
+.bench-search input:hover{ border-color:rgba(216,181,106,.3); }
+.bench-search input:focus{
+  width:170px;
+  border-color:rgba(216,181,106,.5);
+  background:rgba(216,181,106,.1);
+}
+
+/* 细线放大镜 */
+.bench-search .s-glass{
+  position:absolute; right:9px; top:50%;
+  width:9px; height:9px; margin-top:-5px;
+  border:1px solid rgba(216,181,106,.5);
+  border-radius:50%;
+  pointer-events:none;
+}
+.bench-search .s-glass::after{
+  content:'';
+  position:absolute; right:-3px; bottom:-3px;
+  width:5px; height:1px;
+  background:rgba(216,181,106,.5);
+  transform:rotate(45deg);
+  transform-origin:left center;
+}
+.bench-search input:focus + .s-glass{ border-color:rgba(240,217,163,.9); }
+.bench-search input:focus + .s-glass::after{ background:rgba(240,217,163,.9); }
+
+/* 结果下拉 */
+.search-list{
+  position:absolute;
+  top:calc(100% + 7px);
+  right:0;
+  width:214px;
+  max-height:270px;
+  overflow-y:auto;
+  margin:0;
+  padding:4px;
+  list-style:none;
+  background:linear-gradient(170deg, rgba(17,26,33,.98), rgba(7,11,15,.99));
+  border:1px solid rgba(216,181,106,.24);
+  border-radius:3px;
+  box-shadow:0 18px 46px rgba(0,0,0,.6);
+  z-index:20;
+  scrollbar-width:thin;
+}
+.search-list[hidden]{ display:none; }
+.search-list::-webkit-scrollbar{ width:4px; }
+.search-list::-webkit-scrollbar-thumb{ background:rgba(216,181,106,.24); border-radius:2px; }
+
+.search-list li{
+  display:flex;
+  align-items:baseline;
+  gap:7px;
+  padding:6px 8px;
+  border-radius:2px;
+  cursor:pointer;
+  font-size:11px;
+  color:rgba(239,230,211,.86);
+  transition:background .16s ease, color .16s ease;
+}
+.search-list li .s-n{ letter-spacing:.1em; white-space:nowrap; }
+.search-list li .s-n em{
+  font-style:normal;
+  color:#ffeec4;
+  text-shadow:0 0 10px rgba(216,181,106,.55);
+}
+.search-list li .s-py{
+  margin-left:auto;
+  font-size:8px;
+  letter-spacing:.1em;
+  color:rgba(239,230,211,.34);
+  white-space:nowrap;
+}
+.search-list li .s-d{
+  font-size:8px;
+  color:rgba(216,181,106,.46);
+  white-space:nowrap;
+}
+.search-list li.on,
+.search-list li:hover{
+  background:rgba(216,181,106,.14);
+  color:#f8ecd0;
+}
+.search-empty{
+  padding:11px 9px;
+  font-size:10px;
+  letter-spacing:.1em;
+  color:rgba(239,230,211,.32);
+}
+/* 手机：搜索先收成一枚放大镜，点开在标题上方铺开 */
+.s-toggle{ display:none; }
+
+@media (max-width:720px){
+  .bench-search{ display:flex; }
+  /* 展开搜索时标题让位，别跟输入框叠在一起 */
+  .head{ transition:opacity .2s ease; }
+  .bench.search-open ~ .head{ opacity:0; }
+
+  /* 展开时放开工作台的横向裁剪，否则浮层会被切掉 */
+  .bench.search-open{ overflow:visible; }
+
+  .bench-search .s-toggle{
+    display:block;
+    flex:none;
+    position:relative;
+    width:26px; height:26px;
+    padding:0;
+    background:rgba(216,181,106,.05);
+    border:1px solid rgba(216,181,106,.16);
+    border-radius:2px;
+  }
+  .bench-search .s-toggle::before{
+    content:'';
+    position:absolute; left:7px; top:6px;
+    width:8px; height:8px;
+    border:1px solid rgba(216,181,106,.62);
+    border-radius:50%;
+  }
+  .bench-search .s-toggle::after{
+    content:'';
+    position:absolute; left:15px; top:15px;
+    width:5px; height:1px;
+    background:rgba(216,181,106,.62);
+    transform:rotate(45deg);
+    transform-origin:left center;
+  }
+  .bench-search.open .s-toggle{
+    border-color:rgba(240,217,163,.55);
+    background:rgba(216,181,106,.14);
+  }
+
+  /* 浮层贴着工作台下沿、左右各留 12px，不跟工作台一起横向滚动 */
+  .bench-search input{
+    position:fixed;
+    left:12px; right:12px;
+    top:50px;
+    width:auto;
+    height:34px;
+    padding:0 32px 0 12px;
+    font-size:12px;
+    opacity:0;
+    transform:translateY(-4px);
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .bench-search.open input{
+    width:auto;
+    opacity:1;
+    transform:none;
+    pointer-events:auto;
+  }
+  .bench-search .s-glass{ display:none; }
+
+  .search-list{
+    position:fixed;
+    left:12px; right:12px;
+    top:92px;
+    width:auto;
+    max-height:46vh;
+  }
+}
