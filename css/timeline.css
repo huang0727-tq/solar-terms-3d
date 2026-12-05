@@ -254,3 +254,7 @@ body.detail-open .tl{ opacity:0; pointer-events:none; }
 @media (max-height: 520px) and (min-width: 721px){
   .tl{ height:74px; }
 }
+/* 手机：底部安全区，避免月份标签被 home indicator 压住 */
+@media (max-width:720px){
+  .tl{ padding-bottom:calc(env(safe-area-inset-bottom, 0px)); }
+}

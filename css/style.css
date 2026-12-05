@@ -643,3 +643,9 @@ body.card-off .info{ opacity:0; transform:translateY(10px); pointer-events:none;
 
 /* 没有实时数据时整块隐藏，避免留空框 */
 .info .now[hidden]{ display:none !important; }
+/* ---------- 手机端：顶栏精简（信息卡本就常显，去掉「信息」；「年」写成「全年」） ---------- */
+@media (max-width:720px){
+  .bench-tools #bCard{ display:none; }
+  .bench-tools #bYear{ font-size:0; letter-spacing:0; }
+  .bench-tools #bYear::after{ content:"全年"; font-size:9px; letter-spacing:.06em; }
+}

@@ -802,7 +802,7 @@ function fitCamera(){
   const aspect = innerWidth / innerHeight;
   const vFov = rad(camera.fov);
   const hFov = 2 * Math.atan(Math.tan(vFov/2) * aspect);
-  const R = aspect < 1 ? 7.8 : 9.0;   /* 正对成圆：盘顶要让出标题和副标题那一行 */
+  const R = aspect < 1 ? 6.9 : 9.0;   /* 竖屏收窄到 6.9：盘+宿环撑满屏宽，上下不留大片空 */
   const d = Math.max(R / Math.tan(vFov/2), R / Math.tan(hFov/2));
   camState.dist = d;
   applyZoom();

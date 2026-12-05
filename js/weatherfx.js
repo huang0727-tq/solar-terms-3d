@@ -78,7 +78,7 @@
     drops = []; flakes = []; clouds = []; fogs = []; motes = [];
 
     if (type === 'rain' || type === 'storm') {
-      const n = Math.round((type === 'storm' ? 210 : 150) * (.6 + inten));
+      const n = Math.round((type === 'storm' ? 210 : 150) * (.6 + inten) * (W < 500 ? .55 : 1));
       for (let i = 0; i < n; i++) {
         drops.push({
           x: r() * (W + 60) - 30,
@@ -90,7 +90,7 @@
     }
 
     if (type === 'snow') {
-      const n = Math.round(95 * (.65 + inten));
+      const n = Math.round(95 * (.65 + inten) * (W < 500 ? .6 : 1));
       for (let i = 0; i < n; i++) {
         flakes.push({
           x: r() * W, y: r() * H,

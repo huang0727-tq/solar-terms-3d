@@ -22,9 +22,16 @@
   const WID = 360 / 28;      /* 一宿 12.857° */
   const JIAO = 201.30;       /* 角宿起点赤经（角宿一 α Vir = 201.3°） */
   const EPS = 23.4393 * D2R; /* 黄赤交角：月亮黄经要先换成赤经，宿才落得对 */
-  const RING_K = .945;        /* DIAL_SCREEN 的 rx 是盘外缘（world 5.88），宿环收在里面 */
-  const IN_K = .95;          /* 宿名写在环内侧的这个比例上 */
-  const FONT = '13px "Songti SC","Noto Serif SC",serif';
+  const RING_K_DT = .945;     /* DIAL_SCREEN 的 rx 是盘外缘（world 5.88），桌面收在里面 */
+  const RING_K_MB = 1.065;    /* 手机上盘小，放进盘内会被外缘刻度带吃掉，推到盘外一圈 */
+  const IN_K_DT = .95;       /* 桌面：宿名写在环内侧 */
+  const IN_K_MB = 1.005;     /* 手机：环本来就在盘外，名字压在环线上 */
+  const FONT_DT = '13px "Songti SC","Noto Serif SC",serif';
+  const FONT_MB = '11px "Songti SC","Noto Serif SC",serif';
+  function isMB() { return root.innerWidth < 720; }
+  function ringKOf() { return isMB() ? RING_K_MB : RING_K_DT; }
+  function inKOf() { return isMB() ? IN_K_MB : IN_K_DT; }
+  function fontOf() { return isMB() ? FONT_MB : FONT_DT; }
 
   let cv = null, ctx = null;
   let W = 0, H = 0, dpr = 1, topOff = 0;
@@ -115,8 +122,8 @@
     if (!geo.ok) return;
 
     const cx = geo.cx, cy = geo.cy - topOff;
-    const RX = geo.rx * RING_K, RY = geo.ry * RING_K;
-    const ix = RX * IN_K, iy = RY * IN_K;
+    const RX = geo.rx * ringKOf(), RY = geo.ry * ringKOf();
+    const ix = RX * inKOf(), iy = RY * inKOf();
 
     refreshMoon();
 
@@ -165,15 +172,15 @@
       const tx = cx + Math.cos(tm) * ix;
       const ty = cy + Math.sin(tm) * iy;
       if (on) {
-        ctx.font = FONT;
+        ctx.font = fontOf();
         ctx.shadowColor = 'rgba(246,214,152,.85)';
         ctx.shadowBlur = 9;
         ctx.fillStyle = 'rgba(252,232,178,.98)';
         ctx.fillText(NAMES[j], tx, ty);
         ctx.shadowBlur = 0;
       } else {
-        ctx.font = FONT;
-        ctx.fillStyle = 'rgba(212,184,130,.56)';
+        ctx.font = fontOf();
+        ctx.fillStyle = isMB() ? 'rgba(226,201,150,.82)' : 'rgba(212,184,130,.56)';
         ctx.fillText(NAMES[j], tx, ty);
       }
     }
@@ -241,8 +248,6 @@
 
   function init() {
     if (alive) return true;
-    if (MQ && !MQ.matches) return false;
-    if (root.matchMedia && root.matchMedia('(pointer:coarse)').matches && root.innerWidth < 1000) return false;
     if (!cv) {
       cv = doc.getElementById('xiuCanvas');
       if (!cv) return false;

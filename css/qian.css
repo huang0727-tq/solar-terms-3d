@@ -153,7 +153,12 @@
 .q-wave-2{ border-width:1.6px; box-shadow:0 0 26px rgba(244,210,146,.62); }
 
 
-/* 窄屏不出签（桌面才有这块） */
+/* 窄屏：签小一号，其余照常。
+   （早期这里是 display:none，结果手机上点盘心只会看见太极消失、签不出来） */
 @media (max-width:720px){
-  #qian{ display:none; }
+  #qian{ gap:12px; padding-bottom:2vh; }
+  .q-card{ width:200px; padding:15px 13px 14px; }
+  .q-vert{ height:212px; }
+  .q-txt{ max-height:212px; font-size:11px; line-height:1.85; }
+  .q-hou{ font-size:20px; letter-spacing:.18em; }
 }

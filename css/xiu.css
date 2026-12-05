@@ -14,6 +14,7 @@
 
 body.detail-open #xiuCanvas{ opacity:0; }
 
+/* 手机上照画，字号在 xiu.js 里按屏宽降到 10px */
 @media (max-width:720px){
-  #xiuCanvas{ display:none; }
+  #xiuCanvas{ display:block; }
 }
