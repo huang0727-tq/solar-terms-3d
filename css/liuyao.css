@@ -7,11 +7,12 @@
 
 /* ---------- 入口按钮 ---------- */
 .ly-btn{
-  position:fixed; right:18px;
-  bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  position:fixed;
+  right:clamp(12px, 2.4vw, 30px);
+  top:calc(46px + 9px);
   z-index:14;
   display:flex; align-items:center; gap:8px;
-  padding:9px 15px 9px 10px;
+  padding:8px 14px 8px 10px;
   font-family:inherit; font-size:12px; letter-spacing:.16em;
   color:#e2d2a8;
   background:linear-gradient(158deg, rgba(30,25,17,.9), rgba(13,11,8,.94));
@@ -281,9 +282,9 @@
 /* ---------- 手机 ---------- */
 @media (max-width:720px){
   .ly-btn{
-    right:12px;
-    bottom:calc(70px + env(safe-area-inset-bottom, 0px));
-    padding:8px 12px 8px 9px;
+    right:10px;
+    top:calc(46px + 7px);
+    padding:7px 11px 7px 8px;
     font-size:11px;
   }
   .ly-panel{
