@@ -1,0 +1,298 @@
+﻿/* ============================================================
+   liuyao.css · 铜钱起卦（六爻）
+   右下角一枚「起卦」按钮，点开是全屏卦盘：
+   三枚铜钱 3D 翻转落定 → 一爻自下而上填入 → 六爻成卦出本卦、动爻、变卦。
+   配色沿用签卡的暗金（#16130e / #d8b56a）。
+   ============================================================ */
+
+/* ---------- 入口按钮 ---------- */
+.ly-btn{
+  position:fixed; right:18px;
+  bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index:14;
+  display:flex; align-items:center; gap:8px;
+  padding:9px 15px 9px 10px;
+  font-family:inherit; font-size:12px; letter-spacing:.16em;
+  color:#e2d2a8;
+  background:linear-gradient(158deg, rgba(30,25,17,.9), rgba(13,11,8,.94));
+  border:1px solid rgba(216,181,106,.38);
+  border-radius:2px;
+  cursor:pointer;
+  -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
+  box-shadow:0 8px 24px rgba(0,0,0,.42);
+  transition:border-color .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+.ly-btn:hover{
+  border-color:rgba(232,201,132,.72);
+  color:#f6e6bd;
+  transform:translateY(-1px);
+  box-shadow:0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(216,181,106,.12) inset;
+}
+.ly-btn:active{ transform:translateY(0) scale(.985); }
+
+/* 按钮里那枚小铜钱 */
+.ly-ico{
+  width:17px; height:17px; border-radius:50%;
+  background:radial-gradient(circle at 34% 30%, #f4e3b6, #c9a227 58%, #7d6117);
+  box-shadow:0 0 0 1px rgba(90,68,16,.8) inset, 0 0 9px rgba(216,181,106,.34);
+  position:relative; flex:none;
+}
+.ly-ico::after{
+  content:''; position:absolute; left:50%; top:50%;
+  width:5.5px; height:5.5px; margin:-2.75px 0 0 -2.75px;
+  background:#1a150d; border-radius:.6px;
+}
+
+/* ---------- 遮罩层 ---------- */
+#liuyao{
+  position:fixed; inset:0; z-index:20;
+  display:flex; align-items:center; justify-content:center;
+  padding:20px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+  background:radial-gradient(circle at 50% 44%, rgba(6,10,14,.5), rgba(2,4,7,.78));
+  opacity:0; visibility:hidden;
+  transition:opacity .3s ease, visibility .3s;
+}
+#liuyao.on{ opacity:1; visibility:visible; }
+
+/* ---------- 卦盘 ---------- */
+.ly-panel{
+  position:relative;
+  width:min(94vw, 352px);
+  max-height:88vh; overflow-y:auto;
+  padding:22px 22px 20px;
+  display:flex; flex-direction:column; align-items:center;
+  background:
+    linear-gradient(180deg, rgba(238,228,204,.055), transparent 16%),
+    linear-gradient(168deg, #17140e 0%, #1e1a14 44%, #100e09 100%);
+  border:1px solid rgba(216,181,106,.4);
+  box-shadow:0 30px 80px rgba(0,0,0,.7), inset 0 0 46px rgba(216,181,106,.055);
+  transform:translateY(12px) scale(.98);
+  transition:transform .34s cubic-bezier(.2,.9,.24,1);
+}
+#liuyao.on .ly-panel{ transform:translateY(0) scale(1); }
+.ly-panel::before,
+.ly-panel::after{
+  content:''; position:absolute; top:9px; bottom:9px; width:1px;
+  background:linear-gradient(180deg, transparent, rgba(216,181,106,.3), transparent);
+}
+.ly-panel::before{ left:8px; }
+.ly-panel::after{ right:8px; }
+
+.ly-close{
+  position:absolute; top:9px; right:10px;
+  width:26px; height:26px; line-height:1;
+  font-size:17px; color:rgba(226,204,158,.6);
+  background:none; border:0; cursor:pointer;
+  transition:color .2s;
+}
+.ly-close:hover{ color:#f2dfae; }
+
+.ly-title{
+  margin:2px 0 5px;
+  font-size:15px; font-weight:500; letter-spacing:.4em; text-indent:.4em;
+  color:#eddbb4;
+}
+.ly-sub{
+  margin:0 0 15px;
+  font-size:10.5px; letter-spacing:.1em; line-height:1.7;
+  color:rgba(214,198,166,.52); text-align:center;
+  min-height:2.4em;
+}
+
+/* ---------- 三枚铜钱 ---------- */
+.ly-coins{
+  display:flex; gap:20px; margin-bottom:16px;
+  perspective:600px;
+}
+.ly-coin{
+  width:56px; height:56px;
+  cursor:pointer;
+  perspective:520px;
+}
+.ly-inner{
+  position:relative; width:100%; height:100%;
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+.ly-face{
+  position:absolute; inset:0; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; letter-spacing:.06em; color:#4a3610;
+  background:radial-gradient(circle at 34% 28%, #f7e8bd, #cfa82e 56%, #856a1c);
+  box-shadow:
+    0 0 0 1.6px rgba(74,54,11,.55) inset,
+    0 6px 16px rgba(0,0,0,.5);
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+}
+/* 正面四个字：上 乾 · 右 隆 · 下 通 · 左 宝 */
+.ly-face i{
+  position:absolute; font-style:normal; font-weight:500;
+  font-size:7.5px; line-height:1; color:#463310;
+  text-shadow:0 1px 0 rgba(255,240,200,.35);
+}
+.ly-face i:nth-child(1){ top:6.5px; left:50%; transform:translateX(-50%); }
+.ly-face i:nth-child(2){ right:6.5px; top:50%; transform:translateY(-50%); }
+.ly-face i:nth-child(3){ bottom:6.5px; left:50%; transform:translateX(-50%); }
+.ly-face i:nth-child(4){ left:6.5px; top:50%; transform:translateY(-50%); }
+
+.ly-face::after{
+  content:''; position:absolute; left:50%; top:50%;
+  width:17px; height:17px; margin:-8.5px 0 0 -8.5px;
+  background:#1c170e; border-radius:1px;
+  box-shadow:0 0 0 1.4px rgba(60,44,10,.75);
+}
+.ly-back{
+  position:absolute; inset:0; border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, #fdf2cd, #dcb85c 54%, #8b6d1d);
+  box-shadow:
+    0 0 0 1.6px rgba(74,54,11,.55) inset,
+    0 6px 16px rgba(0,0,0,.5);
+  transform:rotateY(180deg);
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+/* 背面：两道内圈，无字，与正面区分 */
+.ly-back::before{
+  content:''; position:absolute; inset:5.5px; border-radius:50%;
+  border:1px solid rgba(92,68,14,.45);
+  box-shadow:inset 0 0 8px rgba(120,90,20,.35);
+}
+.ly-back::after{
+  content:''; position:absolute; left:50%; top:50%;
+  width:17px; height:17px; margin:-8.5px 0 0 -8.5px;
+  background:#1c170e; border-radius:1px;
+  box-shadow:0 0 0 1.4px rgba(60,44,10,.75), 0 0 14px rgba(255,226,150,.5);
+}
+/* 落定后的微光 */
+.ly-coin.settle.yang .ly-back,
+.ly-coin.settle.yin .ly-face{
+  box-shadow:
+    0 0 0 1.6px rgba(74,54,11,.55) inset,
+    0 0 22px rgba(240,210,140,.42),
+    0 6px 16px rgba(0,0,0,.5);
+}
+
+/* ---------- 六爻 ---------- */
+.ly-yes{
+  display:flex; flex-direction:column-reverse;
+  gap:7px; margin:2px 0 16px;
+  width:100%;
+}
+.ly-line{
+  display:grid; grid-template-columns:44px 1fr 40px;
+  align-items:center; height:20px;
+  opacity:.32;
+  transition:opacity .4s ease;
+}
+.ly-line.set{ opacity:1; }
+.ly-nm{
+  font-size:10px; letter-spacing:.08em; text-align:right; padding-right:10px;
+  color:rgba(224,203,158,.72);
+}
+.ly-mark{
+  font-size:11px; padding-left:9px;
+  color:#e8bf5c;
+}
+.ly-bar{
+  position:relative; height:8px; width:100%;
+  background:linear-gradient(90deg, rgba(216,181,106,.5), rgba(244,226,180,.92) 50%, rgba(216,181,106,.5));
+  box-shadow:0 0 10px rgba(216,181,106,.16);
+  transition:background .3s ease, box-shadow .3s ease;
+}
+/* 阴爻：中间断开 */
+.ly-line.yin .ly-bar{
+  background:
+    linear-gradient(90deg,
+      rgba(216,181,106,.5) 0%, rgba(244,226,180,.9) 26%, rgba(216,181,106,.5) 41%,
+      transparent 41%, transparent 59%,
+      rgba(216,181,106,.5) 59%, rgba(244,226,180,.9) 74%, rgba(216,181,106,.5) 100%);
+  box-shadow:none;
+}
+/* 动爻：用 drop-shadow 只沿爻形发光，阴爻的断口不会被填黑 */
+.ly-line.dong .ly-bar{
+  animation:ly-breathe 2.4s ease-in-out infinite;
+}
+@keyframes ly-breathe{
+  0%,100%{ filter:drop-shadow(0 0 4px rgba(240,205,120,.45)) brightness(1); }
+  50%{ filter:drop-shadow(0 0 9px rgba(255,231,170,.78)) brightness(1.22); }
+}
+
+/* ---------- 结果 ---------- */
+.ly-res{
+  width:100%;
+  max-height:0; overflow:hidden;
+  opacity:0;
+  transition:max-height .5s ease, opacity .4s ease;
+}
+.ly-res.on{
+  max-height:520px; opacity:1;
+  margin-top:2px; padding-top:4px;
+  border-top:1px solid rgba(216,181,106,.16);
+}
+.ly-gua{ text-align:center; padding:12px 0 4px; }
+.ly-tag{
+  display:inline-block;
+  font-size:9px; letter-spacing:.34em; text-indent:.34em;
+  color:rgba(214,192,148,.5);
+}
+.ly-name{
+  margin:7px 0 8px;
+  font-size:21px; font-weight:500; letter-spacing:.2em; text-indent:.2em;
+  color:#f2e0b6;
+  text-shadow:0 0 26px rgba(216,181,106,.3);
+}
+.ly-gua-bian .ly-name{ color:#e2cf9f; font-size:19px; }
+.ly-judge{
+  margin:0 auto; max-width:17.5em;
+  font-size:11.5px; line-height:1.95; letter-spacing:.03em;
+  color:rgba(226,209,174,.8);
+}
+.ly-dong{
+  margin-top:11px;
+  font-size:10px; letter-spacing:.1em;
+  color:rgba(230,190,96,.78);
+}
+.ly-arrow{
+  text-align:center; font-size:13px; line-height:1;
+  color:rgba(216,181,106,.4);
+  padding:5px 0 1px;
+}
+
+/* ---------- 主按钮 ---------- */
+.ly-go{
+  margin-top:15px;
+  width:100%; padding:11px 0;
+  font-family:inherit; font-size:12.5px; letter-spacing:.42em; text-indent:.42em;
+  color:#efe0b8;
+  background:linear-gradient(180deg, rgba(216,181,106,.14), rgba(216,181,106,.04));
+  border:1px solid rgba(216,181,106,.46);
+  border-radius:2px;
+  cursor:pointer;
+  transition:background .25s ease, border-color .25s ease, color .25s ease;
+}
+.ly-go:hover:not(:disabled){
+  background:linear-gradient(180deg, rgba(216,181,106,.24), rgba(216,181,106,.08));
+  border-color:rgba(240,214,154,.8);
+  color:#fdf3d6;
+}
+.ly-go:disabled{ opacity:.42; cursor:default; }
+.ly-go.again{ letter-spacing:.34em; text-indent:.34em; }
+
+/* ---------- 手机 ---------- */
+@media (max-width:720px){
+  .ly-btn{
+    right:12px;
+    bottom:calc(70px + env(safe-area-inset-bottom, 0px));
+    padding:8px 12px 8px 9px;
+    font-size:11px;
+  }
+  .ly-panel{
+    width:min(94vw, 340px);
+    padding:20px 18px 18px;
+    max-height:86vh;
+  }
+  .ly-coins{ gap:16px; }
+  .ly-coin{ width:50px; height:50px; }
+  .ly-name{ font-size:19px; }
+  .ly-line{ grid-template-columns:38px 1fr 32px; }
+}
