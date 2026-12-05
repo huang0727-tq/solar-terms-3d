@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    river.js · 时光长河（横向）
    一条横着的水从左边流过来，到八卦盘这里绕盘一圈，再从右边继续往前。
 
@@ -93,7 +93,7 @@
     W = Math.max(160, Math.round(box.width));
     H = Math.max(160, Math.round(box.height));
   /* 像素比上限 1.5：与 3D 层一致，2 倍全屏 2D 重绘（渐变 + 阴影）在 4K 级像素上太贵 */
-    dpr = Math.min(1.5, root.devicePixelRatio || 1);
+    dpr = root.RENDER_DPR ? root.RENDER_DPR(1.2e6, .75) : Math.min(1.5, root.devicePixelRatio || 1);
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -667,7 +667,7 @@
     mouse.on = false;
   });
 
-  root.addEventListener('resize', function () {
+  (root.ON_RESIZE || function (f) { root.addEventListener('resize', f); })(function () {
     if (!alive) { init(); return; }
     refresh();
   });

@@ -61,7 +61,7 @@
     W = Math.max(80, Math.round(box.width));
     H = Math.max(56, Math.round(box.height));
   /* 像素比上限 1.5：与 3D 层一致，2 倍全屏 2D 重绘（渐变 + 阴影）在 4K 级像素上太贵 */
-    dpr = Math.min(1.5, root.devicePixelRatio || 1);
+    dpr = root.RENDER_DPR ? root.RENDER_DPR(1.2e6, .75) : Math.min(1.5, root.devicePixelRatio || 1);
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -451,7 +451,7 @@
     build();
   }
 
-  root.addEventListener('resize', resize);
+  (root.ON_RESIZE || function (f) { root.addEventListener('resize', f); })(resize);
   doc.addEventListener('visibilitychange', () => {
     if (!alive) return;
     if (doc.hidden) {

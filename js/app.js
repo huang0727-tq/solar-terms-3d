@@ -53,7 +53,14 @@ const rnd = (a,b) => a + Math.random()*(b-a);
 /* 高清屏（DPR 2 / 2.5）按原尺寸渲染等于四倍多的像素填充，盘面又是大面积透明混合 +
    ACES 色调映射，实测 1440×900 / DPR2 只能跑 28fps。上限压到 1.5（像素量降到 56%），
    肉眼看不出差别，帧率回满；高 DPI 本身有抗锯齿效果，MSAA 也就没必要开了。 */
-const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+const DPR_CAP = 2.4e6;
+function fitDPR(){
+  const base = Math.min(window.devicePixelRatio || 1, 1.5);
+  const area = Math.max(1, innerWidth * innerHeight);
+  if (area * base * base <= DPR_CAP) return base;
+  return Math.max(1, Math.sqrt(DPR_CAP / area));
+}
+const DPR = fitDPR();
 
 /* ================= 渲染器 ================= */
 const canvas = document.getElementById('scene');
@@ -1207,10 +1214,22 @@ document.querySelector('[data-pause]').addEventListener('click', ev => {
   state.paused = !state.paused;
   ev.currentTarget.classList.toggle('on', state.paused);
 });
+/* 全屏过渡期间 resize 会连发几十条，每条都 setSize 就要重新分配一次
+   GPU 后备缓冲（200 万像素级），叠起来就是肉眼可见的长卡顿。
+   合并到每帧一次，并且尺寸没变直接跳过。 */
+let rzRaf = 0, rzW = innerWidth, rzH = innerHeight;
 addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  fitCamera();
-  renderer.setSize(innerWidth, innerHeight);
+  if (rzRaf) return;
+  rzRaf = requestAnimationFrame(() => {
+    rzRaf = 0;
+    if (innerWidth === rzW && innerHeight === rzH) return;
+    rzW = innerWidth; rzH = innerHeight;
+    camera.aspect = innerWidth / innerHeight;
+    fitCamera();
+    /* 窗口 <-> 全屏切换时面积会变三倍多，pixelRatio 必须跟着重算 */
+    renderer.setPixelRatio(fitDPR());
+    renderer.setSize(innerWidth, innerHeight);
+  });
 });
 
 /* ================= 数据来源：有本地服务走接口，没有就回退内置数据 ================= */

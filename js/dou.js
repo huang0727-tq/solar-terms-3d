@@ -32,7 +32,7 @@
     W = Math.max(160, Math.round(box.width));
     H = Math.max(160, Math.round(box.height));
   /* 像素比上限 1.5：与 3D 层一致，2 倍全屏 2D 重绘（渐变 + 阴影）在 4K 级像素上太贵 */
-    dpr = Math.min(1.5, root.devicePixelRatio || 1);
+    dpr = root.RENDER_DPR ? root.RENDER_DPR(1.2e6, .75) : Math.min(1.5, root.devicePixelRatio || 1);
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -144,8 +144,12 @@
     raf = requestAnimationFrame(frame);
 
     let dt = (now - last) / 1000;
+    if (window.SCENE_PAUSED) { last = now; return; }
+    /* 这几层都是慢速装饰（宿环 / 黄经环 / 斗柄），30fps 完全够；
+       全屏时每帧整屏重绘渐变代价很高，限帧能直接省掉近一半填充。
+       跳过这一帧时不更新 last，时间累积到下一帧，转速不受影响。 */
+    if (dt > 0 && dt < .028) return;
     last = now;
-    if (window.SCENE_PAUSED) return;
     if (!isFinite(dt) || dt < 0) dt = .016;
     if (dt > .05) dt = .05;
     t += dt;
@@ -196,7 +200,7 @@
     if (ctx && W && H) ctx.clearRect(0, 0, W, H);
   }
 
-  root.addEventListener('resize', function () {
+  (root.ON_RESIZE || function (f) { root.addEventListener('resize', f); })(function () {
     if (!alive) { init(); return; }
     fit();
     readGeo();
