@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>二十四节气 · 三维八卦盘</title>
+<meta name="description" content="可旋转的三维节气盘：二十四节气、七十二候、十二消息卦、二十八宿环、全年时间轴与今日开卦签。">
+<meta name="theme-color" content="#0c1218">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="二十四节气">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="二十四节气 · 三维八卦盘">
+<meta property="og:title" content="二十四节气 · 三维八卦盘">
+<meta property="og:description" content="可旋转的三维节气盘：二十四节气、七十二候、十二消息卦、二十八宿环、全年时间轴与今日开卦签。">
+<meta property="og:image" content="https://huang0727-tq.github.io/solar-terms-3d/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://huang0727-tq.github.io/solar-terms-3d/">
+<meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230c1218' stroke='%23c9a227' stroke-width='1.4'/%3E%3Cpath d='M16 1a15 15 0 0 1 0 30 7.5 7.5 0 0 1 0-15 7.5 7.5 0 0 0 0-15z' fill='%23e8e2d2'/%3E%3Ccircle cx='16' cy='8.6' r='2.3' fill='%230c1218'/%3E%3Ccircle cx='16' cy='23.4' r='2.3' fill='%23e8e2d2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap">
@@ -175,6 +191,7 @@
     <span class="now" id="iNow" hidden></span>
   </div>
   <p class="rom" id="iRom">xiǎo xuě · Minor Snow</p>
+  <p class="gz" id="gzText"></p>
   <p class="desc" id="iDesc"></p>
   <p class="next" id="iNext"><span id="iNextMain"></span><em id="iNextSub"></em></p>
   <button class="enter" id="iEnter" type="button"><span class="lbl-full">查看节气详情 →</span><span class="lbl-mini">详情 →</span></button>
@@ -229,6 +246,7 @@
         <span>太阳黄经 <b id="dLon">240°</b></span>
         <span class="sep">·</span>
         <span id="dRange">11.22 – 12.06</span>
+        <span id="dGZ"></span>
       </div>
       <h2 id="dName">小雪</h2>
       <p class="d-rom" id="dRom">xiǎo xuě · Minor Snow</p>
@@ -355,6 +373,7 @@
 <script src="js/data.js"></script>
 <script src="js/houka.js"></script>
 <script src="js/solar.js"></script>
+<script src="js/ganzhi.js"></script>
 <script src="js/sun.js"></script>
 <script src="js/timeline.js"></script>
 <script src="js/search.js"></script>
@@ -369,5 +388,15 @@
   <script src="js/xiu.js"></script>
 <script src="js/qian.js"></script>
 <script src="js/splash.js"></script>
+
+<script>
+/* 装了 Service Worker，手机上「添加到主屏幕」后可以离线打开；
+   本地 file:// 打开时 navigator.serviceWorker 不存在，这段会自动跳过 */
+if("serviceWorker" in navigator){
+  addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
 </body>
 </html>

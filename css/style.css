@@ -649,3 +649,13 @@ body.card-off .info{ opacity:0; transform:translateY(10px); pointer-events:none;
   .bench-tools #bYear{ font-size:0; letter-spacing:0; }
   .bench-tools #bYear::after{ content:"全年"; font-size:9px; letter-spacing:.06em; }
 }
+/* 干支：桌面信息卡一行小字，手机上让位给简洁版 */
+.info .gz{
+  margin:3px 0 0; font-size:8.5px; letter-spacing:.14em;
+  color:rgba(216,181,106,.52);
+}
+@media (max-width:720px){
+  .info .gz{ display:none; }
+}
+/* 详情页 meta 里的干支：分隔符跟着自己走，换行时不会留在上一行末尾 */
+.d-meta #dGZ::before{ content:"· "; opacity:.35; }

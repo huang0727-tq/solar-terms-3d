@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+svg{display:block}
+</style></head><body>
+<svg id="ic" width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#141d26"/>
+      <stop offset="62%" stop-color="#0b1116"/>
+      <stop offset="100%" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4e0b0"/>
+      <stop offset="45%" stop-color="#c9a227"/>
+      <stop offset="100%" stop-color="#8a6a1a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- 外环与八方刻度 -->
+  <circle cx="256" cy="256" r="200" fill="none" stroke="url(#gold)" stroke-width="3" opacity=".5"/>
+  <circle cx="256" cy="256" r="186" fill="none" stroke="url(#gold)" stroke-width="1" opacity=".26"/>
+  <g stroke="url(#gold)" stroke-width="2.6" opacity=".48">
+    <line x1="256" y1="56" x2="256" y2="76"/><line x1="256" y1="436" x2="256" y2="456"/>
+    <line x1="56" y1="256" x2="76" y2="256"/><line x1="436" y1="256" x2="456" y2="256"/>
+    <line x1="115" y1="115" x2="129" y2="129"/><line x1="383" y1="383" x2="397" y2="397"/>
+    <line x1="397" y1="115" x2="383" y2="129"/><line x1="129" y1="383" x2="115" y2="397"/>
+  </g>
+
+  <!-- 太极：白底 + 左半黑 + 上黑圆 + 下白圆 + 两鱼眼 -->
+  <circle cx="256" cy="256" r="134" fill="#efe7d5"/>
+  <path d="M256 122 A134 134 0 0 0 256 390 Z" fill="#0a0f14"/>
+  <circle cx="256" cy="189" r="67" fill="#0a0f14"/>
+  <circle cx="256" cy="323" r="67" fill="#efe7d5"/>
+  <circle cx="256" cy="189" r="21" fill="#efe7d5"/>
+  <circle cx="256" cy="323" r="21" fill="#0a0f14"/>
+  <circle cx="256" cy="256" r="134" fill="none" stroke="url(#gold)" stroke-width="3.4"/>
+</svg>
+</body></html>
