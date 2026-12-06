@@ -527,6 +527,27 @@ exec node server.js
 | `server/auth.js` | `cookieAttrs()` 在 `CROSS_SITE=1` 时输出 `SameSite=None; Secure`；不设这个，跨站请求浏览器不存 Cookie，刷新就掉登录 |
 | `js/account.js` | `FC_API` 存函数计算域名，`API_BASE` 在 `localhost` 下是空串、其他环境走 FC；所有 fetch 带 `credentials:'include'` |
 
+### 静态资源缓存与版本号
+
+GitHub Pages 给 `js/*`、`css/*` 的响应头是 `Cache-Control: max-age=600`，改完代码普通刷新可能还在跑旧文件（表现为「明明改了却看不到」）。
+
+所以 `index.html` 里 37 个本地资源都带查询串：
+
+```html
+<link rel="stylesheet" href="css/style.css?v=20261206a">
+<script src="js/app.js?v=20261206a"></script>
+```
+
+> **每次发版都要改这个版本串**（`?v=` 后面那串）。改了它，浏览器会把它当成新文件重新拉取；
+> 不改，用户就要等满 10 分钟或手动 Ctrl+F5。
+
+配套两处已经处理好，别单独回退：
+
+| 文件 | 为什么 |
+|---|---|
+| `sw.js` | 用 `caches.match(req, { ignoreSearch: true })` 匹配缓存。否则离线时 `app.js?v=xxx` 命中不到预缓存的 `app.js`，直接白屏 |
+| `tools/build-apk.ps1` | 资源自检正则是 `((?:css|js|vendor)/[^"?]+)(?:\?[^"]*)?`，先捕获路径再丢弃查询串。用旧正则会把 `?v=` 一起抓进文件名，打包时误报缺文件 |
+
 ### 三、验证
 
 ```bash
