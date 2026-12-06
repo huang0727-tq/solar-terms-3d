@@ -1250,7 +1250,13 @@ function tickSourceTime(){
 function setSource(){
   const on = !!state.online, l = state.live;
   iApi.classList.toggle('live', on);
-  if (!on)      iApiText.textContent = '内置数据 · 离线可用';
+  /* 没连上后端（file:// 打开、或服务没起）时整条来源提示不显示，
+     不再写「内置数据 · 离线可用」——展示时不需要让人看见这句话 */
+  iApi.hidden = !on;
+  if (!on){
+    iApiText.textContent = '';
+    iApi.removeAttribute('title');
+  }
   else if (l){
     iApiText.textContent = Math.round(l.temp) + '℃ ' + l.sky + ' · ' + nowClock();
     iApi.title = '天气观测于 ' + clockOf(l) + ' · ' + (l.place || '泸州');

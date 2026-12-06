@@ -148,6 +148,8 @@ body.detail-open .info{ opacity:0; transform:translateY(12px); pointer-events:no
   background:rgba(239,230,211,.25); font-weight:400;
 }
 .info .api.live b{ background:#6fbf9b; box-shadow:0 0 8px #6fbf9b; }
+/* 没连上后端时整条来源提示不出现，避免展示时露出「离线可用」 */
+.info .api[hidden]{ display:none !important; }
 /* 卡片第二行：距下一节气的倒计时 */
 .info .next em{
   display:block; margin-top:3px; font-style:normal;
