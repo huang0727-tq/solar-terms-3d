@@ -19,7 +19,9 @@
   function $(id) { return doc.getElementById(id); }
 
   /* 线上：页面在 GitHub Pages，接口跑在阿里云函数计算，跨域访问 */
-  var FC_API = 'https://solar-terms-d-meosredutt.cn-shanghai.fcapp.run';
+  /* 云端函数计算已停用（作业改为本机 node server.js 演示）。
+     线上 GitHub Pages 只作展示，登录入口在本机以外自动隐藏。 */
+  var FC_API = '';
   var API_BASE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') ? '' : FC_API;
 
   function api(path, opt) {
@@ -382,6 +384,12 @@
 
   function boot() {
     bind();
+    /* 没有后端又不是本机：隐藏登录入口，不让它点了才报错 */
+    var isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+    if (!API_BASE && !isLocal) {
+      var ub = $('bUser');
+      if (ub) ub.style.display = 'none';
+    }
     paint();
     refresh();
   }
