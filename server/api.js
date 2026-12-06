@@ -147,6 +147,15 @@ async function handle(req, res, pathname) {
       return true;
     }
 
+    /* ---------- 卦象图鉴 ---------- */
+    if (pathname === '/api/gua/collection') {
+      const user = await auth.userOf(req);
+      if (!user) return needLogin(res);
+      if (m !== 'GET') { send(res, 405, { error: '请用 GET' }); return true; }
+      send(res, 200, await casts.collection(user.id));
+      return true;
+    }
+
     /* 不是上面这些，交回原接口 */
     return false;
   } catch (e) {

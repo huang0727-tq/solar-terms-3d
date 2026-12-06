@@ -63,7 +63,18 @@ const SCHEMA = [
     bian_name TEXT    NOT NULL DEFAULT '',
     note      TEXT    NOT NULL DEFAULT ''
   )`,
-  'CREATE INDEX IF NOT EXISTS idx_casts_uid_at ON casts(uid, at DESC)'
+  'CREATE INDEX IF NOT EXISTS idx_casts_uid_at ON casts(uid, at DESC)',
+  /* 卦象图鉴：一人一卦只留一行，记次数与首末时间。
+     不能靠 casts 算——卦历只留最近 60 条，而且允许手动删除。 */
+  `CREATE TABLE IF NOT EXISTS collected (
+    uid      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name     TEXT    NOT NULL,
+    times    INTEGER NOT NULL DEFAULT 1,
+    first_at INTEGER NOT NULL,
+    last_at  INTEGER NOT NULL,
+    PRIMARY KEY (uid, name)
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_collected_uid ON collected(uid)'
 ];
 
 /* 云端返回的行可能带 BigInt，统一转成普通值 */
