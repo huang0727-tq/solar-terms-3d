@@ -303,6 +303,9 @@
     api('/api/casts', {
       method: 'POST',
       body: { lines: o.lines, guaName: o.guaName, bianName: o.bianName, note: o.note }
+    }).then(function () {
+      /* 新存的卦立刻反映到图鉴，下次打开重新拉一次 */
+      if (root.ATLAS) root.ATLAS.invalidate();
     }).catch(function () {});
   }
 
@@ -372,6 +375,7 @@
     FC_API: FC_API,
     get user() { return user; },
     open: openAuth,
+    closeMenu: function () { toggleMenu(false); },
     saveCast: saveCast,
     refresh: refresh
   };

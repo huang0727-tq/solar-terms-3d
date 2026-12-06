@@ -355,7 +355,11 @@
     }
   }
 
-  root.LIUYAO = { open: open, close: close, toggle: toggle, isOpen: isOpen };
+  root.LIUYAO = {
+    open: open, close: close, toggle: toggle, isOpen: isOpen,
+    /* 图鉴要按 8×8 铺卦、点开看卦辞，所以把这两张表一并给出 */
+    GUA: GUA, JUDGE: JUDGE
+  };
 
   /* 入口按钮在脚本加载时立刻绑定，不能等 build() */
   function boot() {
