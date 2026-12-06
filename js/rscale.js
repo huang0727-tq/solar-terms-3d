@@ -20,6 +20,21 @@
   /* 全屏切换时浏览器会连发几十条 resize，每条都重建一次画布，
      一次全屏能卡上好几百毫秒。这里按帧合并：一帧最多执行一次，
      尺寸没变就完全跳过。 */
+  /* 手机浏览器底部的工具栏会盖住 position:fixed 的底部元素。
+     visualViewport.height 比 innerHeight 小多少，就把这段补偿进 --vv-gap，
+     由 CSS 加到 .info / .controls 的 bottom 上，地址栏收起时自动归零。 */
+  function syncViewportGap() {
+    const vv = root.visualViewport;
+    const gap = vv ? Math.max(0, Math.round(root.innerHeight - vv.height)) : 0;
+    root.document.documentElement.style.setProperty('--vv-gap', gap + 'px');
+  }
+  root.SYNC_VV_GAP = syncViewportGap;
+  if (root.visualViewport) {
+    root.visualViewport.addEventListener('resize', syncViewportGap);
+    root.visualViewport.addEventListener('scroll', syncViewportGap);
+  }
+  syncViewportGap();
+
   root.ON_RESIZE = function (fn) {
     let raf = 0, lw = root.innerWidth, lh = root.innerHeight;
     root.addEventListener('resize', function () {
