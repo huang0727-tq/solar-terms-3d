@@ -64,13 +64,18 @@
     if (user) fillMenu();
   }
 
-  function refresh() {
+  function refresh(retried) {
     return api('/api/auth/me').then(function (d) {
       offline = false;
       setUser(d.user);
       return user;
     }).catch(function () {
-      /* 纯静态部署拿不到后端，静默降级 */
+      /* 云端函数会冷启动（首次约 7 秒），超时一次不代表没有后端：
+         隔 1.2 秒再试一遍，还不行才真正降级。 */
+      if (!retried && API_BASE) {
+        return new Promise(function (res) { setTimeout(res, 1200); })
+          .then(function () { return refresh(true); });
+      }
       offline = true;
       setUser(null);
       return null;
@@ -101,12 +106,22 @@
 
   function openAuth(which) {
     if (offline) {
-      /* 纯静态部署（GitHub Pages）没有后端，不去打断用户，只在卡里说明 */
+      /* 连不上后端：线上多半是函数在冷启动，本地才是真没有服务 */
       setTab('login');
       openLayer($('authLayer'));
-      showErr('当前是纯静态部署，登录需要本地服务：node server.js 后访问 127.0.0.1:8787');
-      var sub = $('auSubmit');
-      if (sub) sub.disabled = true;
+      if (API_BASE) {
+        showErr('云端接口正在唤醒（首次约需 7 秒），稍等一下再点一次');
+        refresh().then(function () {
+          if (!offline) {
+            var e = $('auErr');
+            if (e) { e.textContent = ''; e.classList.remove('on'); }
+          }
+        });
+      } else {
+        showErr('当前是纯静态部署，登录需要本地服务：node server.js 后访问 127.0.0.1:8787');
+        var sub = $('auSubmit');
+        if (sub) sub.disabled = true;
+      }
       return;
     }
     setTab(which || 'login');
@@ -354,6 +369,7 @@
   }
 
   root.ACCOUNT = {
+    FC_API: FC_API,
     get user() { return user; },
     open: openAuth,
     saveCast: saveCast,

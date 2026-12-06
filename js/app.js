@@ -1255,7 +1255,11 @@ function setSource(){
     iApiText.textContent = Math.round(l.temp) + '℃ ' + l.sky + ' · ' + nowClock();
     iApi.title = '天气观测于 ' + clockOf(l) + ' · ' + (l.place || '泸州');
   }
-  else          iApiText.textContent = '本地服务 · Node 8787';
+  else {
+    /* 线上后端在阿里云函数计算，本地才是 8787 */
+    var remote = !/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+    iApiText.textContent = remote ? '云端接口 · 已连接' : '本地服务 · Node 8787';
+  }
   /* 窄屏状态条是隐藏的，温度放到卡片名字旁的小标签上 */
   if (iNow){
     if (on && l){ iNow.textContent = Math.round(l.temp) + '℃ ' + l.sky; iNow.hidden = false; }
