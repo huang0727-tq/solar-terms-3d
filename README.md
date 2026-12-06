@@ -5,6 +5,8 @@
 
 前端是静态三件套，可以双击打开；再加一个零依赖的 Node 本地服务，提供节气接口和「保存即刷新」。
 
+线上（手机 / 任意设备直接打开）：<https://huang0727-tq.github.io/solar-terms-3d/>
+
 ## 目录结构
 
 ```
@@ -40,7 +42,7 @@
   server/db.js       SQLite（node:sqlite 内置，零依赖）建库建表
   server/auth.js     注册 / 登录 / 会话 / scrypt 密码哈希 / 失败限流
   server/casts.js    卦历读写（一律从会话取 uid）
-  server/api.js      /api/auth/* 与 /api/casts* 的分发
+  server/api.js      /api/auth/* 与 /api/casts* 的分发 + 跨域白名单（CORS_ORIGINS）
   data/app.db        SQLite 数据文件（git 忽略，删掉即清库）
   js/lonring.js       太阳黄经环：盘外一圈候刻 / 节气刻，金色日轮指今天的黄经
   js/xiu.js           二十八宿环：一圈宿名随天不动，月亮所在的那一宿亮起来
@@ -49,6 +51,9 @@
   js/app.js           脚本（three.js 盘面 + 交互 + 介绍页路由 + 取数）
   vendor/three.module.js  三方库：three.js 0.160 的本地副本（离线可用，APP 内直接用它）
   server.js           本地服务：静态托管 + API + SSE 热刷新（零依赖）
+  bootstrap.sh        函数计算启动脚本：无 Node 的镜像里先下一份 Node 22 再拉起 server.js
+  .env.example        环境变量模板（TURSO_DATABASE_URL / TURSO_AUTH_TOKEN / CORS_ORIGINS / CROSS_SITE）
+  render.yaml         旧方案遗留的 Blueprint 配置（当前线上没在用）
   启动服务.bat        双击启动服务并自动开浏览器
   打包APK.bat         双击重新打安卓包（调用 tools/build-apk.ps1）
   tools/build-apk.ps1 打包脚本：全量同步前端 + 资源自检 + 对齐签名
@@ -67,6 +72,8 @@
 | 双击 `启动服务.bat` | `http://127.0.0.1:8787/` | 服务端接口 `/api/all` | 保存即自动刷新 |
 
 页面会自动判断：能拿到接口就显示「本地服务 · Node 8787」，拿不到就回落成「内置数据 · 离线可用」，所以用 VS Code 的 Live Server（5500 端口）打开也能正常运行，只是走内置数据。
+
+线上的账号接口不在 Pages 上，而是跨域走阿里云函数计算（见文末「部署到线上」），所以 `file://` 和 Live Server 下登录按钮会提示需要服务，这是预期行为。
 
 ## 接口
 
@@ -198,7 +205,9 @@
 | POST | `/api/casts` | 存一卦，`lines` 为六位 6–9 的爻值 |
 | DELETE | `/api/casts/:id` | 删一条 |
 
-**注意**：GitHub Pages 只有静态文件，跑不了 Node，线上点登录会提示「需要本地服务」。想在线上用账号，得把 `server.js` 部署到能跑 Node 的地方。
+**线上已可用**：前端在 GitHub Pages，账号接口在阿里云函数计算，数据库在 Turso。手机、电脑打开同一个网址都能注册登录，卦历跟着账号走，换设备也在。
+
+本地跑时仍然走 `data/app.db`；`.env` 里填了 Turso 就自动切云端，两份代码完全一致。
 
 ## 今日开卦签
 
@@ -446,50 +455,105 @@
 
 校验过的点：2026-12-05 = 丙午年 己亥月 癸丑日（JDN 2461380）；2027 立春 02-04 09:46，09:46 前是丙午年辛丑月，之后跳丁未年壬寅月。
 
-## 部署到线上（Render + Turso）
+## 部署到线上（GitHub Pages + 阿里云函数计算 + Turso）
 
-本地跑当然没问题，想让**线上也能登录**就得有个能跑 Node 的地方。这里用 Render 免费 Web Service + Turso 云数据库，全程 0 元。
+线上地址：<https://huang0727-tq.github.io/solar-terms-3d/>
+任意设备打开都能注册 / 登录，卦历存在云端，换手机也还在。
 
-### 为什么不能直接搬
+### 为什么是这套组合
 
-Render 免费实例的文件系统是**临时的**，重新部署或重启就清空，本地 `data/app.db` 会丢。所以数据库必须放外面，代码里已做好切换：
+前后端**拆开部署**，各挑一个国内能直连、不花钱的方案：
 
-- 有 `TURSO_DATABASE_URL` → 连 Turso 云端
-- 没有 → 用本地 `data/app.db`（开发时不受影响）
+| 层 | 放在哪 | 为什么 |
+|---|---|---|
+| 前端静态文件 | GitHub Pages | 免费稳定，`*.github.io` 国内可直连 |
+| 后端 Node 接口 | 阿里云函数计算 FC（华东2 上海） | 有长期免费额度，不用绑卡，`*.fcapp.run` 国内可访问 |
+| 数据库 | Turso（AWS 新加坡） | 免费额度够用；走 HTTP 协议，函数实例不常驻磁盘也不怕 |
 
-### 第一步：建 Turso 库
+走过的弯路，别再试：
+
+- **Render**：免费实例也要绑卡（$1 预授权），且 `render.com` 首页国内 TCP 443 超时
+- **Koyeb**：控制台 SPA 一直白屏，前端资源加载不出来
+- **Vercel**：`vercel.com` 通，但部署域名 `*.vercel.app` 全部超时
+- **阿里云 FC 默认域名直接当网页**：服务器强制加 `content-disposition: attachment`，浏览器打开会变成下载文件，**只能当 API 用**
+
+### 一、后端：阿里云函数计算
+
+函数名 `solar-terms-3d`，地域华东2（上海）。
+
+| 配置项 | 值 |
+|---|---|
+| 运行环境 | 自定义运行时 / Linux / Debian 10 |
+| 启动命令 | `bash bootstrap.sh` |
+| 监听端口 | `9000` |
+| 规格 | 0.3 vCPU / 0.5 GB / 512 MB 磁盘 |
+| 单实例并发度 | 20 |
+| 执行超时 | 60 秒 |
+| **最小实例数** | **0**（关键，否则 24 小时都在计费） |
+
+环境变量：
+
+| 变量 | 值 |
+|---|---|
+| `PORT` | `9000` |
+| `TURSO_DATABASE_URL` | `libsql://solar-terms-....turso.io` |
+| `TURSO_AUTH_TOKEN` | Turso 控制台创建的读写令牌（永不过期） |
+| `CROSS_SITE` | `1`，让会话 Cookie 走 `SameSite=None; Secure` |
+| `CORS_ORIGINS` | `https://huang0727-tq.github.io` |
+
+**为什么要 `bootstrap.sh`**：这个运行环境的镜像里只有 Python 3.10，没有 Node，直接 `node server.js` 会报 `executable 'node' not found in $PATH`。脚本做一件事——首次冷启动从 npmmirror 下载 Node 22.11.0 到 `/tmp/node`，之后复用，再 `exec node server.js`：
 
 ```bash
-# 装 CLI（Windows 用 scoop 或直接下二进制）
-turso auth signup
-turso db create solar-terms
-turso db show solar-terms --url          # 记下 libsql:// 开头的地址
-turso db tokens create solar-terms       # 记下 token
+cd /tmp/node/bin 2>/dev/null && ./node -v && export PATH=/tmp/node/bin:$PATH
+# 拿不到就下（xz 失败自动回落 tar.gz）
+curl -fsSL .../node-v22.11.0-linux-x64.tar.xz -o /tmp/node.tar.xz && tar -xf ...
+export PATH=/tmp/node/bin:$PATH
+exec node server.js
 ```
 
-也可以直接在 Turso 网页控制台点出来，免费额度 100 个库 / 5GB 存储。
+**Windows 打 zip 的坑**：别用 `[IO.Compression.ZipFile]::CreateFromDirectory`，它写出的条目是反斜杠，Linux 解压后 `server\api.js` 变成一个文件名而不是目录，启动直接 `Cannot find module './server/api.js'`。手工建 zip，条目名统一 `-replace '\\','/'`。
 
-### 第二步：Render 建服务
+**依赖要带 Linux 版**：`node_modules` 里必须有 `@libsql/linux-x64-gnu`（以及 musl 版兜底），否则云端 require 失败。
 
-1. 登录 [render.com](https://render.com)，New → Web Service，连上本仓库
-2. Runtime 选 Node，Build Command `npm install`，Start Command `node server.js`
-3. Plan 选 Free，Region 选 Singapore（离国内最近）
-4. Environment 里加两项：
-   - `TURSO_DATABASE_URL` = 上面拿到的 libsql:// 地址
-   - `TURSO_AUTH_TOKEN` = 上面拿到的 token
-5. Deploy
+### 二、前端：GitHub Pages
 
-仓库里已经带了 `render.yaml`，也可以直接用 Blueprint 一键部署。
+推 `main` 分支，仓库 Settings → Pages 选 `main` / 根目录。
 
-### 第三步：验证
+跨域需要三处配合，代码里已经写好了：
 
-打开 `https://你的服务名.onrender.com`，右上角注册一个账号，摇一卦，刷新页面 —— 卦还在，说明数据真的落到了 Turso。
+| 文件 | 做了什么 |
+|---|---|
+| `server/api.js` | 读 `CORS_ORIGINS` 白名单，回 `Access-Control-Allow-Origin` + `Access-Control-Allow-Credentials: true`，OPTIONS 预检直接 204 |
+| `server/auth.js` | `cookieAttrs()` 在 `CROSS_SITE=1` 时输出 `SameSite=None; Secure`；不设这个，跨站请求浏览器不存 Cookie，刷新就掉登录 |
+| `js/account.js` | `FC_API` 存函数计算域名，`API_BASE` 在 `localhost` 下是空串、其他环境走 FC；所有 fetch 带 `credentials:'include'` |
 
-### 需要注意
+### 三、验证
 
-- **冷启动**：免费实例 15 分钟没请求就休眠，下次访问要等约 1 分钟。可以挂个 UptimeRobot 每 5 分钟 ping 一次 `/api/today` 保活。
-- **同域**：前端和后端部署在同一个 Render 服务里（`server.js` 本来就托管静态文件），Cookie 是 SameSite=Lax 直连可用，不涉及跨域。GitHub Pages 那个地址继续当纯展示站。
-- **免费额度**：每月 750 实例小时，一个服务跑满 30 天约 744 小时，刚好够。
+```bash
+# 接口活着 + 跨域头正确
+curl -sS -i -H "Origin: https://huang0727-tq.github.io" \
+  https://solar-terms-d-meosredutt.cn-shanghai.fcapp.run/api/auth/me
+```
+
+期望 `200`，且响应头里有 `Access-Control-Allow-Origin: https://huang0727-tq.github.io` 和 `Allow-Credentials: true`。
+
+再在手机上打开页面：注册 → 下拉刷新，右上角还是登录态，就说明第三方 Cookie 没被拦、整条链路通了。
+
+> 冷启动约 7 秒，热实例 0.2 秒左右。手机首屏慢一下是正常的。
+
+### 四、费用
+
+函数计算每月免费额度 **100 万次调用 + 40 万 GB-秒**，每月 1 号清零。
+一次请求按 0.3 vCPU × 约 1.3 秒算，大约是 0.4 GB-秒，40 万 GB-秒能撑几十万到上百万次请求。
+
+只要**最小实例数保持 0**，没有请求就完全不计费。唯一可能有几分钱的是 SLS 日志。保险起见在费用中心设一个 1 元月度预算告警。
+
+### 五、改了后端怎么重新发布
+
+1. 把项目同步到构建目录（排除 `node_modules`、`.git`、`data`、`.env`、`看数据库.html`）
+2. 装 Linux 版依赖，带上 `bootstrap.sh`（LF 换行）
+3. 手工打 zip，条目名用 `/`
+4. FC 控制台 → 函数 → 代码 → 上传代码；上传完点一次测试，看冷启动日志里有 `[boot] node ready`
 
 ## 说明
 
