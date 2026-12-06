@@ -70,8 +70,11 @@ function parseCookies(req) {
 
 /* Render / 线上是 https，Cookie 带 Secure；本地 http 不能带，否则存不下 */
 function cookieAttrs() {
-  const secure = process.env.RENDER || process.env.NODE_ENV === 'production';
-  return '; HttpOnly; SameSite=Lax; Path=/' + (secure ? '; Secure' : '');
+  /* 跨站部署（页面与接口不同域）时必须 SameSite=None + Secure */
+  const cross = process.env.CROSS_SITE === '1';
+  const secure = cross || process.env.RENDER || process.env.NODE_ENV === 'production';
+  const same = cross ? 'None' : 'Lax';
+  return '; HttpOnly; SameSite=' + same + '; Path=/' + (secure ? '; Secure' : '');
 }
 
 function setSessionCookie(res, sid) {

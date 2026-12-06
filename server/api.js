@@ -11,6 +11,19 @@ const db = require('./db');
 
 const BODY_LIMIT = 16 * 1024;
 
+/* 允许跨域调用接口的来源：页面在 GitHub Pages，接口在函数计算 */
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || '').split(',')
+  .map(s => s.trim()).filter(Boolean);
+
+function applyCors(req, res) {
+  const origin = req.headers.origin;
+  if (!origin) return;
+  if (CORS_ORIGINS.length && !CORS_ORIGINS.includes(origin)) return;
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Vary', 'Origin');
+}
+
 function send(res, code, data) {
   const body = JSON.stringify(data);
   res.writeHead(code, {
@@ -60,6 +73,19 @@ async function handle(req, res, pathname) {
   if (!pathname.startsWith('/api/')) return false;
 
   const m = req.method;
+  applyCors(req, res);
+
+  /* 跨域预检：直接放行，不进业务逻辑 */
+  if (m === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Max-Age': '600',
+      'Content-Length': 0
+    });
+    res.end();
+    return true;
+  }
 
   try {
     /* ---------- 账号 ---------- */

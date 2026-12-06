@@ -18,13 +18,17 @@
 
   function $(id) { return doc.getElementById(id); }
 
+  /* 线上：页面在 GitHub Pages，接口跑在阿里云函数计算，跨域访问 */
+  var FC_API = 'https://solar-terms-d-meosredutt.cn-shanghai.fcapp.run';
+  var API_BASE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') ? '' : FC_API;
+
   function api(path, opt) {
     opt = opt || {};
-    return fetch(path, {
+    return fetch(API_BASE + path, {
       method: opt.method || 'GET',
       headers: opt.body ? { 'Content-Type': 'application/json' } : undefined,
       body: opt.body ? JSON.stringify(opt.body) : undefined,
-      credentials: 'same-origin',
+      credentials: 'include',
       cache: 'no-store'
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
