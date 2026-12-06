@@ -5,7 +5,7 @@
    - /api/ 一律不缓存：服务端没起来时要走页面自己的内置数据兜底
    ============================================================ */
 
-const VER = 'st3d-v3';
+const VER = 'st3d-v4';
 const CORE = [
   './',
   './index.html',
@@ -83,6 +83,8 @@ self.addEventListener('fetch', e => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
+      /* 资源请求带了 ?v= 版本号，匹配缓存时要忽略查询串，否则离线会白屏 */
+      .catch(() => caches.match(req, { ignoreSearch: true })
+        .then(hit => hit || caches.match('./index.html', { ignoreSearch: true })))
   );
 });

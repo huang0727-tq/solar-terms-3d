@@ -32,7 +32,7 @@ Copy-Item "$proj\vendor\three.module.js" "$www\vendor\three.module.js" -Force
 
 # 自检一：index.html 里引用的每个本地资源都必须在 stage 里，少一个手机上就是白屏
 $html = Get-Content "$proj\index.html" -Raw -Encoding UTF8
-$refs = [regex]::Matches($html, '(?:href|src)="((?:css|js|vendor)/[^"]+)"') | ForEach-Object { $_.Groups[1].Value }
+$refs = [regex]::Matches($html, '(?:href|src)="((?:css|js|vendor)/[^"?]+)(?:\?[^"]*)?"') | ForEach-Object { $_.Groups[1].Value }
 foreach ($r in $refs) {
   if (-not (Test-Path (Join-Path $www ($r -replace '/', '\')))) { Die ('漏同步：' + $r) }
 }
